@@ -2071,12 +2071,53 @@ Didi Studio
         return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
       }
 
+      function buildLightweightLocalCopy(fullState) {
+        const clone = JSON.parse(JSON.stringify(fullState));
+        // Evitar llenar el límite de 5MB de localStorage con imágenes Base64 grandes (quedan en IndexedDB y Supabase)
+        if (clone.config && clone.config.heroPosterDataUrl && clone.config.heroPosterDataUrl.length > 60000) {
+          clone.config.heroPosterDataUrl = '';
+        }
+        if (Array.isArray(clone.appointments)) {
+          clone.appointments.forEach(a => {
+            if (a.voucherPhoto && a.voucherPhoto.startsWith('data:') && a.voucherPhoto.length > 50000) a.voucherPhoto = '';
+            if (a.designPhoto && a.designPhoto.startsWith('data:') && a.designPhoto.length > 50000) a.designPhoto = '';
+          });
+        }
+        return clone;
+      }
+
+      async function compressDataUrlToJpegFile(dataUrl, filename, maxW = 1100, quality = 0.78) {
+        return new Promise((resolve) => {
+          try {
+            const img = new Image();
+            img.onload = () => {
+              const scale = Math.min(1, maxW / img.width);
+              const canvas = document.createElement('canvas');
+              canvas.width = Math.round(img.width * scale);
+              canvas.height = Math.round(img.height * scale);
+              canvas.getContext('2d').drawImage(img, 0, 0, canvas.width, canvas.height);
+              canvas.toBlob((blob) => {
+                if (!blob) return resolve(null);
+                resolve(new File([blob], filename, { type: 'image/jpeg' }));
+              }, 'image/jpeg', quality);
+            };
+            img.onerror = () => resolve(null);
+            img.src = dataUrl;
+          } catch (e) { resolve(null); }
+        });
+      }
+
       function saveStateImmediately(reason) {
         state.lastSavedAt = new Date().toISOString();
+        // 1. Guardar copia completa en IndexedDB (sin límite de 5MB)
+        MediaDB.set('full_state_backup', state);
+        // 2. Guardar copia ligera en localStorage para arranque instantáneo sin QuotaExceededError
         try {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
         } catch (e) {
-          showToast('Aviso: almacenamiento local lleno; exporta JSON o conecta Supabase.', 'warn');
+          try {
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(buildLightweightLocalCopy(state)));
+          } catch (e2) {}
         }
         updateLastSavedBadges();
         syncToSupabaseSilently(reason);
@@ -2129,7 +2170,10 @@ Didi Studio
                 clients: Array.isArray(remote.clients) ? remote.clients : [],
                 deletedServices: Array.isArray(remote.deletedServices) ? remote.deletedServices : []
               };
-              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+              MediaDB.set('full_state_backup', state);
+              try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildLightweightLocalCopy(state))); } catch (e2) {}
+              }
               renderBrandHeaders();
               renderHeroMedia(false);
               renderCategoryTabs();
@@ -3427,6 +3471,24 @@ Didi Studio
         const autoConfirmAt = new Date(now.getTime() + autoMin * 60000).toISOString();
         const code = 'DIDI-' + String(Math.floor(1000 + Math.random() * 9000));
 
+        // Comprimir y subir voucher y foto de diseño a Supabase Storage para no sobrecargar la base de datos
+        let finalVoucher = voucherDataUrl;
+        let finalDesign = designPhotoDataUrl || '';
+        try {
+          const vFile = await compressDataUrlToJpegFile(voucherDataUrl, `voucher_${code}.jpg`, 1100, 0.78);
+          if (vFile) {
+            const vUrl = await uploadFileToSupabaseStorage(vFile, 'vouchers');
+            if (vUrl) finalVoucher = vUrl;
+          }
+          if (designPhotoDataUrl) {
+            const dFile = await compressDataUrlToJpegFile(designPhotoDataUrl, `diseno_${code}.jpg`, 1100, 0.78);
+            if (dFile) {
+              const dUrl = await uploadFileToSupabaseStorage(dFile, 'disenos');
+              if (dUrl) finalDesign = dUrl;
+            }
+          }
+        } catch (e) {}
+
         const appt = {
           id: 'appt-' + Date.now(),
           code,
@@ -3443,8 +3505,8 @@ Didi Studio
           depositAmount: metrics.deposit,
           loyalty: activeClientLoyalty ? { type: activeClientLoyalty.type, name: activeClientLoyalty.name, phone: activeClientLoyalty.phone } : null,
           clientData: formRes.values,
-          voucherPhoto: voucherDataUrl,
-          designPhoto: designPhotoDataUrl || '',
+          voucherPhoto: finalVoucher,
+          designPhoto: finalDesign,
           ocr: voucherOcrResult || { status: 'revisar', summary: 'Revisar voucher manualmente', rawText: '' },
           adminNote: ''
         };
