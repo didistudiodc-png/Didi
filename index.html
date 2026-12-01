@@ -27,6 +27,9 @@
     }
 
     * { box-sizing: border-box; }
+    html, body {
+      overscroll-behavior-y: contain;
+    }
     body {
       margin: 0;
       font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
@@ -133,6 +136,27 @@
       0% { opacity: 0; transform: translate(-50%, -50%) scale(0.3) rotate(0deg); }
       25% { opacity: 1; transform: translate(-50%, -65%) scale(1.1) rotate(25deg); }
       100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.2) rotate(90deg); }
+    }
+    /* Efecto ojo de gato visible automáticamente en móviles / pantallas táctiles */
+    @keyframes mobileCatEyeSweep {
+      0% { transform: translateX(-120%) rotate(10deg); opacity: 0; }
+      18% { opacity: 0.85; }
+      55% { transform: translateX(120%) rotate(10deg); opacity: 0.85; }
+      65%, 100% { transform: translateX(120%) rotate(10deg); opacity: 0; }
+    }
+    @media (hover: none), (pointer: coarse) {
+      .btn-cateye::after {
+        content: "";
+        position: absolute;
+        inset: -40%;
+        background: linear-gradient(112deg, transparent 34%, rgba(255, 240, 245, 0.22) 45%, rgba(255, 252, 253, 0.78) 50%, rgba(247, 206, 220, 0.28) 55%, transparent 66%);
+        animation: mobileCatEyeSweep 4.2s ease-in-out infinite;
+        pointer-events: none;
+      }
+      .btn-cateye:active {
+        transform: scale(0.98);
+        box-shadow: 0 10px 28px rgba(155, 98, 114, 0.48), 0 0 22px rgba(255, 222, 234, 0.65);
+      }
     }
     .hero-video-gpu {
       transform: translateZ(0);
@@ -318,11 +342,13 @@
 
           <!-- Dirección sobria sin botón debajo de Reservar mi cita -->
           <div class="pt-1.5 flex flex-col items-center gap-2.5">
-            <button id="btn-open-location-modal" type="button" class="group inline-flex items-center gap-1.5 text-[11px] sm:text-xs text-[#FAF6F0]/80 hover:text-white transition focus:outline-none">
-              <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#E5C5BE] shrink-0 opacity-90"></i>
-              <span id="landing-address-text" class="font-light tracking-wide">Miraflores, Lima</span>
-              <span class="opacity-50">·</span>
-              <span class="underline underline-offset-4 decoration-white/40 group-hover:decoration-white">Ver mapa</span>
+            <button id="btn-open-location-modal" type="button" class="group inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-1.5 max-w-[290px] sm:max-w-none mx-auto px-3 text-[11px] sm:text-xs text-[#FAF6F0]/80 hover:text-white transition focus:outline-none leading-relaxed">
+              <span class="inline-flex items-start sm:items-center justify-center gap-1.5 text-center">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-[#E5C5BE] shrink-0 opacity-90 mt-0.5 sm:mt-0"></i>
+                <span id="landing-address-text" class="font-light tracking-wide">Av. Benavides 2979, Oficinas Boutique Miraflores, Oficina 302</span>
+              </span>
+              <span class="hidden sm:inline opacity-50">·</span>
+              <span class="underline underline-offset-4 decoration-white/45 group-hover:decoration-white text-[#F2D9D3] sm:text-[#FAF6F0]/90">Ver mapa</span>
             </button>
             <div id="landing-immediate-pill" class="hidden inline-flex items-center gap-1.5 text-[11px] font-medium px-3.5 py-1 rounded-full bg-[#D9A7A0]/30 text-[#FDF5F3] border border-[#ECC6C0]/45 backdrop-blur-md">
               <span class="w-1.5 h-1.5 rounded-full bg-[#F2C6BF]"></span>
@@ -1076,9 +1102,31 @@
                   <input id="cfg-social-fb" type="url" placeholder="Facebook (opcional)" class="rounded-lg border border-[#E3D9CE] px-2.5 py-1.5 bg-white" />
                 </div>
               </div>
-              <div class="text-xs">
-                <label class="block text-[#7C6A5C] mb-1">URL directa de video MP4 o imagen de portada (opcional, ideal para Supabase Storage)</label>
-                <input id="cfg-hero-media-url" type="url" placeholder="https://.../portada.mp4" class="w-full rounded-xl border border-[#E3D9CE] px-3 py-2" />
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div>
+                  <label class="block text-[#7C6A5C] mb-1">URL Portada Web / Escritorio (16:9)</label>
+                  <input id="cfg-hero-media-url" type="url" placeholder="https://.../portada-web.mp4" class="w-full rounded-xl border border-[#E3D9CE] px-3 py-2" />
+                </div>
+                <div>
+                  <label class="block text-[#7C6A5C] mb-1">URL Portada Móvil (9:16 vertical, opcional)</label>
+                  <input id="cfg-hero-mobile-url" type="url" placeholder="https://.../portada-movil.mp4" class="w-full rounded-xl border border-[#E3D9CE] px-3 py-2" />
+                </div>
+              </div>
+
+              <!-- Cargador dedicado para Portada Móvil (9:16) -->
+              <div class="p-3 rounded-xl bg-[#FAF6F1] border border-[#E5D9CC] flex flex-wrap items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="font-medium text-[#4A382B]">Portada Móvil (formato vertical 9:16)</div>
+                  <div id="admin-hero-mobile-status" class="text-[11px] text-[#7C6A5C]">Sin portada móvil aparte (usa la portada web)</div>
+                </div>
+                <div class="flex items-center gap-1.5">
+                  <label class="btn-outline inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl cursor-pointer bg-white">
+                    <i data-lucide="smartphone" class="w-3.5 h-3.5"></i>
+                    <span>Subir Portada Móvil</span>
+                    <input id="cfg-hero-mobile-upload" type="file" accept="image/*,video/mp4,video/webm,video/quicktime,.mov" class="hidden" />
+                  </label>
+                  <button id="btn-reset-hero-mobile" type="button" class="text-[11px] text-[#A14040] underline px-1.5">Quitar</button>
+                </div>
               </div>
 
               <!-- Vista previa en vivo de la portada cargada -->
@@ -1795,6 +1843,8 @@ Didi Studio
           heroMediaUrl: '',
           hasCustomHeroMedia: false,
           heroPosterDataUrl: '',
+          heroMobileMediaUrl: '',
+          hasCustomMobileHero: false,
           nailsPolicyText: 'Todos los precios de uñas son en base a francesa o color entero, diseños tienen costo adicional.',
           designPhotoTitle: 'Adjunta una imagen de referencia o estado actual',
           designPhotoHelperText: 'Puedes subir una foto del diseño deseado o del estado actual de tus uñas, pestañas o cejas para que Diveana evalúe detalles o tiempo adicional.',
@@ -1912,7 +1962,8 @@ Didi Studio
       let activeClientLoyalty = null; // { type: 'new'|'frequent', name, phone, email, dob }
       let step3Mode = 'lookup';       // 'lookup' | 'recognized' | 'new' 
       let customCatalogPages = null; // Array of dataURLs loaded from IndexedDB
-      let customHeroMedia = null;    // { type: 'image'|'video', dataUrl?, blob? }
+      let customHeroMedia = null;
+      let customMobileHeroMedia = null;
       let activeHeroObjectUrl = null;
       let serviceRefCache = {};      // { [serviceId]: dataUrl }
 
@@ -1963,6 +2014,8 @@ Didi Studio
       async function hydrateMediaFromIDB() {
         customCatalogPages = await MediaDB.get('catalog_pdf_pages');
         customHeroMedia = await MediaDB.get('hero_media');
+        customMobileHeroMedia = await MediaDB.get('hero_media_mobile');
+        updateMobileHeroStatus();
         for (const s of state.services) {
           if (s.hasRefImage) {
             const img = await MediaDB.get('srv_ref_' + s.id);
@@ -2256,21 +2309,104 @@ Didi Studio
         ta.remove();
       }
 
-      // ================= NAVEGACIÓN PORTADA <-> RESERVA =================
-      function showBookingView() {
+      // ================= BORRADOR EN SESIÓN (NO PERDER AVANCE AL RECARGAR EN MÓVIL) =================
+      const DRAFT_KEY = 'didi_booking_draft_v1';
+      function saveBookingDraft() {
+        try {
+          const draft = {
+            selectedServices,
+            selectedDate,
+            selectedTime,
+            activeCategory,
+            step3Mode,
+            activeClientLoyalty
+          };
+          sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft));
+        } catch (e) {}
+      }
+      function restoreBookingDraft() {
+        try {
+          const raw = sessionStorage.getItem(DRAFT_KEY);
+          if (!raw) return false;
+          const d = JSON.parse(raw);
+          if (d && typeof d === 'object') {
+            if (d.selectedServices) selectedServices = d.selectedServices;
+            if (d.selectedDate) selectedDate = d.selectedDate;
+            if (d.selectedTime) selectedTime = d.selectedTime;
+            if (d.activeCategory) activeCategory = d.activeCategory;
+            if (d.step3Mode) step3Mode = d.step3Mode;
+            if (d.activeClientLoyalty) activeClientLoyalty = d.activeClientLoyalty;
+            return Object.keys(selectedServices).length > 0;
+          }
+        } catch (e) {}
+        return false;
+      }
+      function clearBookingDraft() {
+        try { sessionStorage.removeItem(DRAFT_KEY); } catch (e) {}
+      }
+
+      // ================= NAVEGACIÓN PORTADA <-> RESERVA (CON HISTORIAL PARA BOTÓN ATRÁS DE SAFARI) =================
+      function showBookingView(pushHistory = true) {
         document.getElementById('landing-view').classList.add('hidden');
         document.getElementById('booking-view').classList.remove('hidden');
         document.getElementById('client-main-footer').classList.add('in-booking');
+        if (pushHistory && window.location.hash !== '#reservar') {
+          try { history.pushState({ view: 'booking' }, '', '#reservar'); } catch (e) {}
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
       }
-      function showLandingView() {
+      function showLandingView(pushHistory = true) {
         document.getElementById('booking-view').classList.add('hidden');
         document.getElementById('landing-view').classList.remove('hidden');
         document.getElementById('client-main-footer').classList.remove('in-booking');
+        if (pushHistory && window.location.hash === '#reservar') {
+          try { history.pushState({ view: 'landing' }, '', '#inicio'); } catch (e) {}
+        }
         window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+      function syncViewFromLocation() {
+        if (window.location.hash === '#reservar') {
+          showBookingView(false);
+        } else {
+          showLandingView(false);
+        }
+      }
+
+      function updateMobileHeroStatus() {
+        const el = document.getElementById('admin-hero-mobile-status');
+        if (!el) return;
+        const mUrl = (state.config.heroMobileMediaUrl || '').trim();
+        if (mUrl) {
+          el.textContent = 'Portada móvil activa en la nube (visible en celulares)';
+        } else if (customMobileHeroMedia) {
+          el.textContent = `Portada móvil local cargada (${customMobileHeroMedia.name || 'archivo'})`;
+        } else {
+          el.textContent = 'Sin portada móvil aparte (usa la portada web)';
+        }
       }
 
       function buildHeroMediaSrc() {
+        const isMobile = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+        if (isMobile) {
+          const mUrl = (state.config.heroMobileMediaUrl || '').trim();
+          if (mUrl && mUrl.startsWith('https://')) {
+            const isVid = /\.(mp4|webm|mov)(\?|$)/i.test(mUrl);
+            return { type: isVid ? 'video' : 'image', src: mUrl, label: 'Portada Móvil (URL)' };
+          }
+          if (customMobileHeroMedia) {
+            if (customMobileHeroMedia.buffer) {
+              const blob = new Blob([customMobileHeroMedia.buffer], { type: customMobileHeroMedia.mime || (customMobileHeroMedia.type === 'video' ? 'video/mp4' : 'image/jpeg') });
+              const url = URL.createObjectURL(blob);
+              activeHeroObjectUrl = url;
+              return { type: customMobileHeroMedia.type, src: url, label: 'Portada Móvil local' };
+            }
+            if (customMobileHeroMedia.blob) {
+              const url = URL.createObjectURL(customMobileHeroMedia.blob);
+              activeHeroObjectUrl = url;
+              return { type: customMobileHeroMedia.type, src: url, label: 'Portada Móvil local' };
+            }
+          }
+        }
         const directUrl = (state.config.heroMediaUrl || '').trim();
         if (directUrl && directUrl.startsWith('https://')) {
           const isVid = /\.(mp4|webm|mov)(\?|$)/i.test(directUrl);
@@ -2724,7 +2860,8 @@ Didi Studio
         grid.innerHTML = displayList.map(s => {
           const qty = selectedServices[s.id] || 0;
           const isSel = qty > 0;
-          const hasImg = Boolean(serviceRefCache[s.id]);
+          const refImgSrc = s.refImageUrl || serviceRefCache[s.id] || '';
+          const hasImg = Boolean(refImgSrc);
           const reqs = getRequiredCategoriesList(s);
           const reqMet = isServiceRequirementMet(s);
           const customDepTag = Number(s.deposit) !== Number(state.config.defaultDeposit || 35)
@@ -2775,7 +2912,7 @@ Didi Studio
             e.stopPropagation();
             const id = btn.getAttribute('data-view-ref');
             const srv = state.services.find(x => x.id === id);
-            const imgData = serviceRefCache[id];
+            const imgData = (srv && srv.refImageUrl) || serviceRefCache[id];
             if (!srv || !imgData) return;
             document.getElementById('service-ref-lightbox-img').src = imgData;
             document.getElementById('service-ref-lightbox-name').textContent = srv.name;
@@ -3104,6 +3241,7 @@ Didi Studio
         document.getElementById('summary-deposit').textContent = `S/ ${metrics.deposit.toFixed(2)}`;
         document.getElementById('summary-balance').textContent = `S/ ${metrics.balance.toFixed(2)}`;
 
+        saveBookingDraft();
         const formCheck = getClientFormValues();
         const ready = metrics.items.length > 0 && Boolean(selectedDate) && Boolean(selectedTime) && formCheck.valid;
         document.getElementById('btn-open-payment-popup').disabled = !ready;
@@ -3299,6 +3437,7 @@ Didi Studio
         document.getElementById('step3-lookup-input').value = '';
         activeClientLoyalty = null;
         step3Mode = 'lookup';
+        clearBookingDraft();
         renderStep3State();
 
         renderServicesGrid();
@@ -3317,7 +3456,8 @@ Didi Studio
           extLink.classList.add('hidden');
         }
 
-        const pages = (customCatalogPages && customCatalogPages.length > 0) ? customCatalogPages : DEFAULT_CATALOG_PAGES;
+        const cloudPages = Array.isArray(state.config.catalogPageUrls) && state.config.catalogPageUrls.length > 0 ? state.config.catalogPageUrls : null;
+        const pages = cloudPages || ((customCatalogPages && customCatalogPages.length > 0) ? customCatalogPages : DEFAULT_CATALOG_PAGES);
         document.getElementById('catalog-page-indicator').textContent = `${pages.length} ${pages.length === 1 ? 'página' : 'páginas'}`;
         body.innerHTML = pages.map((src, i) => `
           <div class="bg-white rounded-xl overflow-hidden shadow-sm border border-[#DCD2C6]">
@@ -3654,7 +3794,8 @@ Didi Studio
 
         tbody.innerHTML = filtered.map((s) => {
           const isEditing = editingServiceId === s.id;
-          const hasImg = Boolean(serviceRefCache[s.id]);
+          const refSrc = s.refImageUrl || serviceRefCache[s.id] || '';
+          const hasImg = Boolean(refSrc);
 
           if (isEditing) {
             return `
@@ -3674,7 +3815,7 @@ Didi Studio
                 <td class="py-2 px-2"><input id="edit-srv-req" type="text" value="${s.requiresCategories || ''}" placeholder="Ej. Servicios de manos" class="w-full rounded-lg border border-[#4A382B] px-2 py-1.5 bg-white text-[11px]" /></td>
                 <td class="py-2 px-2 text-center">
                   <div class="inline-flex items-center gap-1.5">
-                    ${hasImg ? `<img src="${serviceRefCache[s.id]}" alt="Ref" class="w-7 h-7 rounded object-cover border border-[#E3D9CE]" />` : ''}
+                    ${hasImg ? `<img src="${refSrc}" alt="Ref" class="w-7 h-7 rounded object-cover border border-[#E3D9CE]" />` : ''}
                     <label class="cursor-pointer text-[11px] px-2 py-1 rounded border border-[#4A382B] bg-white hover:bg-[#EFE9E1]">
                       ${hasImg ? 'Cambiar' : '+ Foto'}
                       <input type="file" accept="image/*" data-srv-ref-upload="${s.id}" class="hidden srv-ref-input" />
@@ -3704,7 +3845,7 @@ Didi Studio
               <td class="py-2.5 px-2">S/ ${Number(s.deposit).toFixed(0)}</td>
               <td class="py-2.5 px-2 text-[11px] text-[#7C6A5C]">${s.requiresCategories ? s.requiresCategories : '—'}</td>
               <td class="py-2.5 px-2 text-center">
-                ${hasImg ? `<img src="${serviceRefCache[s.id]}" alt="Ref" class="w-7 h-7 rounded object-cover border border-[#E3D9CE] mx-auto" />` : '<span class="text-[11px] text-[#B4A79B]">—</span>'}
+                ${hasImg ? `<img src="${refSrc}" alt="Ref" class="w-7 h-7 rounded object-cover border border-[#E3D9CE] mx-auto" />` : '<span class="text-[11px] text-[#B4A79B]">—</span>'}
               </td>
               <td class="py-2.5 px-2 text-center text-[#7C6A5C]">${s.allowQty ? 'Sí' : 'No'}</td>
               <td class="py-2.5 px-2 text-center">
@@ -3775,9 +3916,11 @@ Didi Studio
               const srv = state.services.find(x => x.id === id);
               if (srv) srv.hasRefImage = true;
               await MediaDB.set('srv_ref_' + id, ev.target.result);
+              const publicUrl = await uploadFileToSupabaseStorage(file, 'servicios');
+              if (publicUrl && srv) srv.refImageUrl = publicUrl;
               saveStateImmediately('upload_srv_ref');
               renderAdminServices();
-              showToast('Foto referencial guardada');
+              showToast(publicUrl ? 'Foto referencial guardada en la nube (visible en celulares)' : 'Foto referencial guardada localmente');
             };
             reader.readAsDataURL(file);
           });
@@ -3788,7 +3931,7 @@ Didi Studio
             const id = btn.getAttribute('data-srv-ref-del');
             delete serviceRefCache[id];
             const srv = state.services.find(x => x.id === id);
-            if (srv) srv.hasRefImage = false;
+            if (srv) { srv.hasRefImage = false; srv.refImageUrl = ''; }
             await MediaDB.remove('srv_ref_' + id);
             saveStateImmediately('del_srv_ref');
             renderAdminServices();
@@ -4059,6 +4202,8 @@ Didi Studio
         document.getElementById('cfg-social-fb').value = soc.facebook || '';
         document.getElementById('cfg-catalog-url').value = state.config.catalogUrl || '';
         document.getElementById('cfg-hero-media-url').value = state.config.heroMediaUrl || '';
+        document.getElementById('cfg-hero-mobile-url').value = state.config.heroMobileMediaUrl || '';
+        updateMobileHeroStatus();
         renderHeroMedia();
         updateCatalogPdfStatus();
 
@@ -4234,9 +4379,21 @@ Didi Studio
           }
           customCatalogPages = pages;
           await MediaDB.set('catalog_pdf_pages', pages);
+          const uploadedUrls = [];
+          for (let i = 0; i < pages.length; i++) {
+            try {
+              const blob = await (await fetch(pages[i])).blob();
+              const f = new File([blob], `catalogo_p${i + 1}.jpg`, { type: 'image/jpeg' });
+              const u = await uploadFileToSupabaseStorage(f, 'catalogo');
+              if (u) uploadedUrls.push(u);
+            } catch (e) {}
+          }
+          if (uploadedUrls.length === pages.length) {
+            state.config.catalogPageUrls = uploadedUrls;
+          }
           saveStateImmediately('upload_catalog_pdf');
           updateCatalogPdfStatus();
-          showToast(`Catálogo PDF actualizado (${pages.length} páginas)`);
+          showToast(uploadedUrls.length === pages.length ? `Catálogo PDF subido a la nube (${pages.length} páginas)` : `Catálogo PDF actualizado (${pages.length} páginas)`);
         } catch (err) {
           showToast('No se pudo leer ese archivo PDF', 'err');
         }
@@ -4303,15 +4460,29 @@ Didi Studio
           btn.addEventListener('mouseleave', () => {
             if (timer) { clearInterval(timer); timer = null; }
           });
+          btn.addEventListener('touchstart', () => {
+            if (!isEligible()) return;
+            for (let i = 0; i < 5; i++) setTimeout(spawnDust, i * 55);
+          }, { passive: true });
+          if (window.matchMedia && window.matchMedia('(hover: none)').matches) {
+            setInterval(() => {
+              if (isEligible() && btn.offsetParent !== null) {
+                spawnDust();
+                setTimeout(spawnDust, 120);
+              }
+            }, 3400);
+          }
         }
         attachWandOption1(document.getElementById('btn-open-payment-popup'), false);
         attachWandOption1(document.getElementById('btn-submit-booking'), false);
         attachWandOption1(document.getElementById('btn-footer-club-new'), true);
         attachWandOption1(document.getElementById('btn-footer-club-freq'), true);
-        // Portada <-> Reserva
-        document.getElementById('btn-landing-reserve-top').addEventListener('click', showBookingView);
-        document.getElementById('btn-landing-reserve-hero').addEventListener('click', showBookingView);
-        document.getElementById('btn-back-to-landing').addEventListener('click', showLandingView);
+        // Portada <-> Reserva con soporte nativo para botón Atrás de Safari
+        document.getElementById('btn-landing-reserve-top').addEventListener('click', () => showBookingView(true));
+        document.getElementById('btn-landing-reserve-hero').addEventListener('click', () => showBookingView(true));
+        document.getElementById('btn-back-to-landing').addEventListener('click', () => showLandingView(true));
+        window.addEventListener('popstate', syncViewFromLocation);
+        window.addEventListener('hashchange', syncViewFromLocation);
         document.getElementById('btn-landing-catalog-hero').addEventListener('click', openCatalogModal);
 
         // Pop-up Ubicación / Google Maps
@@ -4892,6 +5063,51 @@ Didi Studio
           showLandingView();
         });
 
+        document.getElementById('cfg-hero-mobile-upload').addEventListener('change', async (e) => {
+          const file = e.target.files[0];
+          if (!file) return;
+          const isMov = file.name.toLowerCase().endsWith('.mov') || file.type === 'video/quicktime';
+          const isVideo = file.type.startsWith('video/') || isMov || file.name.toLowerCase().endsWith('.mp4') || file.name.toLowerCase().endsWith('.webm');
+          const sizeMb = (file.size / (1024 * 1024)).toFixed(1);
+          showToast(`Subiendo portada móvil (${sizeMb} MB)...`);
+          try {
+            const buffer = await file.arrayBuffer();
+            customMobileHeroMedia = {
+              type: isVideo ? 'video' : 'image',
+              mime: file.type || (isVideo ? 'video/mp4' : 'image/jpeg'),
+              name: file.name,
+              sizeMb,
+              buffer
+            };
+            await MediaDB.set('hero_media_mobile', customMobileHeroMedia);
+            const publicUrl = await uploadFileToSupabaseStorage(file, 'portada-movil');
+            if (publicUrl) {
+              state.config.heroMobileMediaUrl = publicUrl;
+              document.getElementById('cfg-hero-mobile-url').value = publicUrl;
+            }
+            state.config.hasCustomMobileHero = true;
+            saveStateImmediately('upload_hero_mobile');
+            updateMobileHeroStatus();
+            renderHeroMedia(false);
+            showToast(publicUrl ? 'Portada móvil subida a Supabase (visible en celulares)' : `Portada móvil cargada (${sizeMb} MB)`);
+          } catch (err) {
+            showToast('Error al cargar portada móvil', 'err');
+          }
+          e.target.value = '';
+        });
+
+        document.getElementById('btn-reset-hero-mobile').addEventListener('click', async () => {
+          customMobileHeroMedia = null;
+          state.config.heroMobileMediaUrl = '';
+          state.config.hasCustomMobileHero = false;
+          document.getElementById('cfg-hero-mobile-url').value = '';
+          await MediaDB.remove('hero_media_mobile');
+          saveStateImmediately('reset_hero_mobile');
+          updateMobileHeroStatus();
+          renderHeroMedia(false);
+          showToast('Portada móvil quitada (usará la portada web)');
+        });
+
         document.getElementById('btn-reset-hero-media').addEventListener('click', async () => {
           customHeroMedia = null;
           state.config.heroMediaUrl = '';
@@ -4927,6 +5143,9 @@ Didi Studio
           };
           state.config.catalogUrl = document.getElementById('cfg-catalog-url').value.trim();
           state.config.heroMediaUrl = document.getElementById('cfg-hero-media-url').value.trim();
+          state.config.heroMobileMediaUrl = document.getElementById('cfg-hero-mobile-url').value.trim();
+          state.config.hasCustomMobileHero = Boolean(state.config.heroMobileMediaUrl || customMobileHeroMedia);
+          updateMobileHeroStatus();
           saveStateImmediately('save_brand');
           renderBrandHeaders();
           renderHeroMedia();
@@ -5096,13 +5315,18 @@ Didi Studio
 
       // ================= INIT =================
       function init() {
+        const hadDraft = restoreBookingDraft();
         bindEvents();
+        if (window.location.hash === '#reservar' || hadDraft) {
+          showBookingView(false);
+        }
         renderBrandHeaders();
         renderHeroMedia();
         renderCategoryTabs();
         renderServicesGrid();
         renderStep2Availability();
         renderClientForm();
+        renderStep3State();
         renderSummary();
         updateLastSavedBadges();
         checkAutoConfirmAppointments();
