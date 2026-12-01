@@ -2007,7 +2007,7 @@ Didi Studio
           }
         } catch (e) {}
         const init = JSON.parse(JSON.stringify(DEFAULT_STATE));
-        init.lastSavedAt = new Date().toISOString();
+        init.lastSavedAt = null;
         return init;
       }
 
@@ -2074,7 +2074,7 @@ Didi Studio
             const remote = rows[0].payload;
             const localTime = state.lastSavedAt ? new Date(state.lastSavedAt).getTime() : 0;
             const remoteTime = remote.lastSavedAt ? new Date(remote.lastSavedAt).getTime() : 0;
-            if (remoteTime >= localTime || showNotice) {
+            if (remoteTime >= localTime || !localTime || showNotice) {
               const keepUrl = state.config.supabaseUrl;
               const keepKey = state.config.supabaseKey;
               state = {
@@ -2127,7 +2127,10 @@ Didi Studio
             }),
             body: file
           });
-          if (!res.ok) return null;
+          if (!res.ok) {
+            showToast(`Supabase Storage rechazó la subida (HTTP ${res.status}). Verifica que el bucket didi-media sea público y tenga política de escritura.`, 'warn');
+            return null;
+          }
           return `${url}/storage/v1/object/public/didi-media/${objPath}`;
         } catch (e) {
           return null;
@@ -2510,8 +2513,12 @@ Didi Studio
         const prevVid = document.getElementById('admin-hero-preview-video');
         const statusEl = document.getElementById('admin-hero-media-status');
 
-        // Si el usuario tiene portada personalizada cargando desde IndexedDB, NO mostrar la foto default inicial
-        if (state.config.hasCustomHeroMedia && !customHeroMedia && !(state.config.heroMediaUrl || '').trim()) {
+        const isMobView = window.matchMedia && window.matchMedia('(max-width: 767px)').matches;
+        const hasCloudUrl = isMobView
+          ? Boolean((state.config.heroMobileMediaUrl || '').trim() || (state.config.heroMediaUrl || '').trim())
+          : Boolean((state.config.heroMediaUrl || '').trim());
+        // Solo pausar si no hay URL en la nube y se está esperando el archivo local de IndexedDB
+        if (!hasCloudUrl && state.config.hasCustomHeroMedia && !customHeroMedia && !customMobileHeroMedia) {
           if (state.config.heroPosterDataUrl) {
             imgEl.src = state.config.heroPosterDataUrl;
             imgEl.classList.remove('hidden');
