@@ -3910,25 +3910,37 @@ Didi Studio`;
 
         let cells = '';
         for (let i = 0; i < firstDow; i++) {
-          cells += '<div class="h-16 sm:h-20 rounded-xl bg-[#FAF8F5]/50 border border-transparent"></div>';
+          cells += '<div class="min-h-[84px] sm:min-h-[104px] rounded-xl bg-[#FAF8F5]/50 border border-transparent"></div>';
         }
         for (let day = 1; day <= daysInMonth; day++) {
           const iso = `${adminCalYear}-${String(adminCalMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
-          const dayAppts = byDate[iso] || [];
-          const pendCount = dayAppts.filter(a => a.status === 'pending').length;
-          const confCount = dayAppts.filter(a => a.status === 'confirmed').length;
+          const dayAppts = (byDate[iso] || []).slice().sort((a, b) => a.startTime.localeCompare(b.startTime));
           const isSel = iso === adminCalSelectedDate;
           const isToday = iso === todayIso;
+          const maxPreview = 3;
+          const previewItems = dayAppts.slice(0, maxPreview).map(a => {
+            const fullName = (a.clientData && (a.clientData.fullName || Object.values(a.clientData)[0])) || 'Clienta';
+            const firstName = fullName.trim().split(/\s+/)[0];
+            const pillCls = a.status === 'confirmed'
+              ? 'bg-[#E9F3EC] text-[#2F5A42] border-[#CBE3D3]'
+              : a.status === 'rejected'
+                ? 'bg-[#FDF0F0] text-[#A14040] border-[#E8CACA] line-through'
+                : 'bg-[#FEF6E6] text-[#9A631B] border-[#F2DCAA]';
+            return `<div class="w-full truncate px-1 py-0.5 rounded border text-[9px] sm:text-[10px] leading-tight font-medium ${pillCls}" title="${a.startTime} · ${fullName}">${a.startTime} ${firstName}</div>`;
+          }).join('');
+          const moreTag = dayAppts.length > maxPreview
+            ? `<div class="text-[9px] font-medium text-[#7C6A5C] pl-0.5">+${dayAppts.length - maxPreview} más</div>`
+            : '';
 
           cells += `
-            <button type="button" data-cal-day="${iso}" class="h-16 sm:h-20 p-1.5 rounded-xl border text-left flex flex-col justify-between transition ${isSel ? 'border-[#4A382B] bg-[#FAF4EC] ring-1 ring-[#4A382B]' : 'border-[#E3D9CE] bg-white hover:border-[#8E7866]'}">
-              <div class="flex items-center justify-between w-full">
-                <span class="text-xs font-semibold ${isToday ? 'px-1.5 py-0.5 rounded-full bg-[#4A382B] text-white text-[10px]' : 'text-[#4A382B]'}">${day}</span>
-                ${dayAppts.length > 0 ? `<span class="text-[10px] font-medium text-[#7C6A5C]">${dayAppts.length}</span>` : ''}
+            <button type="button" data-cal-day="${iso}" class="min-h-[84px] sm:min-h-[104px] p-1 sm:p-1.5 rounded-xl border text-left flex flex-col justify-start gap-1 overflow-hidden transition ${isSel ? 'border-[#4A382B] bg-[#FAF4EC] ring-1 ring-[#4A382B]' : 'border-[#E3D9CE] bg-white hover:border-[#8E7866]'}">
+              <div class="flex items-center justify-between w-full shrink-0">
+                <span class="text-[11px] sm:text-xs font-semibold ${isToday ? 'px-1.5 py-0.5 rounded-full bg-[#4A382B] text-white text-[10px]' : 'text-[#4A382B]'}">${day}</span>
+                ${dayAppts.length > 0 ? `<span class="text-[9px] sm:text-[10px] font-medium text-[#8E7866]">${dayAppts.length}</span>` : ''}
               </div>
-              <div class="flex flex-wrap items-center gap-1">
-                ${pendCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-[#FEF6E6] text-[#B07625]">${pendCount}P</span>` : ''}
-                ${confCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-[#E9F3EC] text-[#3B6E52]">${confCount}C</span>` : ''}
+              <div class="w-full space-y-0.5 overflow-hidden">
+                ${previewItems}
+                ${moreTag}
               </div>
             </button>
           `;
