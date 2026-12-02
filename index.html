@@ -243,14 +243,16 @@
       color: var(--ink-espresso);
       transition: all 0.16s ease;
     }
-    .slot-btn:hover:not(:disabled) {
+    .slot-btn:hover:not(:disabled):not(.selected) {
       border-color: var(--ink-espresso);
       background: #FAF6F1;
     }
-    .slot-btn.selected {
-      background: var(--ink-espresso);
-      color: #FFFFFF;
-      border-color: var(--ink-espresso);
+    .slot-btn.selected,
+    .slot-btn.selected:hover,
+    .slot-btn.selected:focus {
+      background-color: var(--ink-espresso) !important;
+      color: #FFFFFF !important;
+      border-color: var(--ink-espresso) !important;
     }
     .slot-btn:disabled {
       background: #F1ECE6;
@@ -433,20 +435,14 @@
       </header>
 
       <!-- HERO EDITORIAL COMPACTO -->
-      <section class="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-6 pb-4">
-        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E3D9CE] pb-5">
+      <section class="max-w-5xl w-full mx-auto px-4 sm:px-6 pt-5 sm:pt-6 pb-3 sm:pb-4">
+        <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-[#E3D9CE] pb-4 sm:pb-5">
           <div>
-            <p class="text-[11px] uppercase tracking-[0.22em] text-[#8E7866] font-medium">Beauty Studio Personalizado</p>
-            <h1 class="font-editorial text-3xl sm:text-4xl font-semibold text-[#4A382B] mt-1">Reserva tu próximo momento</h1>
-            <p class="text-sm text-[#7C6A5C] mt-1">Elige tus servicios, selecciona el día en el desplegable y separa tu horario en segundos.</p>
+            <p id="booking-eyebrow-display" class="text-[10px] sm:text-[11px] uppercase tracking-[0.22em] text-[#8E7866] font-medium">Beauty Studio Personalizado</p>
+            <h1 id="booking-title-display" class="font-editorial text-2xl sm:text-4xl font-semibold text-[#4A382B] mt-1 leading-tight">Reserva tu próximo momento</h1>
+            <p id="booking-subtitle-display" class="text-xs sm:text-sm text-[#7C6A5C] mt-1">Elige tus servicios, selecciona el día en el desplegable y separa tu horario en segundos.</p>
           </div>
-          <div class="text-xs text-[#7C6A5C] bg-[#FFFFFF] border border-[#E3D9CE] rounded-xl px-3.5 py-2.5 shrink-0">
-            <div class="flex items-center gap-1.5 font-medium text-[#4A382B]">
-              <i data-lucide="clock" class="w-3.5 h-3.5 text-[#8E7866]"></i>
-              <span id="hero-anticipation-note">Reservas con mínimo 1 día de anticipación</span>
-            </div>
-            <div id="hero-hours-note" class="mt-0.5 text-[11px] text-[#7C6A5C]">Horario base: 9:30 a. m. – 6:00 p. m.</div>
-          </div>
+
         </div>
       </section>
 
@@ -459,7 +455,7 @@
           <section class="card-editorial p-5 sm:p-6">
             <div class="flex items-center justify-between gap-2 mb-3">
               <div class="flex items-center gap-2.5">
-                <span class="w-7 h-7 rounded-full bg-[#4A382B] text-[#FAF8F5] text-xs font-semibold flex items-center justify-center">1</span>
+                <span class="w-7 h-7 rounded-full bg-[#4A382B] text-[#FAF8F5] text-xs font-semibold flex items-center justify-center shrink-0">1</span>
                 <div>
                   <h2 class="font-editorial text-2xl font-semibold leading-tight">Elige tus servicios</h2>
                   <p class="text-xs text-[#7C6A5C]">Puedes combinar más de un servicio en la misma cita.</p>
@@ -527,9 +523,26 @@
           <!-- PASO 2: DESPLEGABLE DE DÍA Y HORARIOS -->
           <section class="card-editorial p-5 sm:p-6">
             <div class="flex items-center gap-2.5 mb-4">
-              <span class="w-7 h-7 rounded-full bg-[#4A382B] text-[#FAF8F5] text-xs font-semibold flex items-center justify-center">2</span>
-              <div>
-                <h2 class="font-editorial text-2xl font-semibold leading-tight">Escoge día y horario</h2>
+              <span class="w-7 h-7 rounded-full bg-[#4A382B] text-[#FAF8F5] text-xs font-semibold flex items-center justify-center shrink-0">2</span>
+              <div class="flex-1 min-w-0">
+                <div class="flex items-center gap-2">
+                  <h2 class="font-editorial text-2xl font-semibold leading-tight">Escoge día y horario</h2>
+                  <!-- Icono informativo "i" (hover en web, toque en móvil) -->
+                  <div id="schedule-info-wrap" class="relative inline-flex items-center group">
+                    <button id="btn-schedule-info" type="button" aria-label="Información de anticipación y horario"
+                      class="w-5 h-5 rounded-full border border-[#CBBBA9] bg-[#FAF8F5] hover:bg-[#EFE9E1] text-[#7C6A5C] hover:text-[#4A382B] flex items-center justify-center text-[11px] font-serif italic transition focus:outline-none">
+                      i
+                    </button>
+                    <div id="schedule-info-popover"
+                      class="hidden group-hover:block absolute right-0 sm:left-0 sm:right-auto top-7 z-30 w-56 sm:w-64 max-w-[80vw] p-3 rounded-xl bg-[#FFFFFF] border border-[#DFD4C7] shadow-lg text-xs text-[#7C6A5C]">
+                      <div class="flex items-start gap-1.5 font-medium text-[#4A382B]">
+                        <i data-lucide="clock" class="w-3.5 h-3.5 text-[#8E7866] shrink-0 mt-0.5"></i>
+                        <span id="hero-anticipation-note">Reservas con mínimo 1 día de anticipación</span>
+                      </div>
+                      <div id="hero-hours-note" class="mt-1 pl-5 text-[11px] text-[#7C6A5C]">Horario base: 9:30 a. m. – 6:00 p. m.</div>
+                    </div>
+                  </div>
+                </div>
                 <p class="text-xs text-[#7C6A5C]">Selecciona una fecha del desplegable para ver los turnos disponibles según la duración de tus servicios.</p>
               </div>
             </div>
@@ -564,7 +577,7 @@
           <!-- PASO 3: TUS DATOS INTELIGENTE (IDENTIFICACIÓN POR CELULAR O CORREO) -->
           <section class="card-editorial p-5 sm:p-6 space-y-4">
             <div class="flex items-center gap-2.5">
-              <span class="w-7 h-7 rounded-full bg-[#4A382B] text-[#FAF8F5] text-xs font-semibold flex items-center justify-center">3</span>
+              <span class="w-7 h-7 rounded-full bg-[#4A382B] text-[#FAF8F5] text-xs font-semibold flex items-center justify-center shrink-0">3</span>
               <div>
                 <h2 class="font-editorial text-2xl font-semibold leading-tight">Tus datos</h2>
                 <p class="text-xs text-[#7C6A5C]">Ingresa tu celular o correo para identificarte. Si es tu primera vez, te pediremos unos datos rápidos.</p>
@@ -768,26 +781,84 @@
           </div>
         </div>
 
-        <div class="card-editorial p-5">
-          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+        <div class="card-editorial p-5 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
             <div>
               <h2 class="font-editorial text-2xl font-semibold">Bandeja de Citas</h2>
-              <p class="text-xs text-[#7C6A5C]">Las citas pendientes se auto-confirman al vencer el tiempo configurado (10 min por defecto). Al confirmar puedes enviar el WhatsApp de confirmación en 1 clic.</p>
+              <p class="text-xs text-[#7C6A5C]">Busca por clienta, servicio o código, alterna entre vista Lista o Calendario y reprograma según disponibilidad real.</p>
             </div>
-            <div class="flex items-center gap-2">
-              <select id="admin-status-filter" class="text-xs rounded-xl border border-[#E3D9CE] bg-[#FAF8F5] px-3 py-2">
-                <option value="all">Todos los estados</option>
-                <option value="pending">Pendiente de validación</option>
-                <option value="confirmed">Confirmadas</option>
-                <option value="rejected">Rechazadas</option>
-              </select>
+            <div class="flex flex-wrap items-center gap-2">
+              <div class="inline-flex rounded-xl border border-[#E3D9CE] bg-[#FAF8F5] p-0.5 text-xs">
+                <button id="btn-appt-view-list" type="button" class="tab-pill active px-3 py-1.5 rounded-lg font-medium inline-flex items-center gap-1">
+                  <i data-lucide="list" class="w-3.5 h-3.5"></i>
+                  <span>Lista</span>
+                </button>
+                <button id="btn-appt-view-calendar" type="button" class="tab-pill px-3 py-1.5 rounded-lg font-medium inline-flex items-center gap-1">
+                  <i data-lucide="calendar" class="w-3.5 h-3.5"></i>
+                  <span>Calendario</span>
+                </button>
+              </div>
               <button id="btn-export-appointments-xlsx" type="button" class="btn-outline px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
                 <span>Exportar citas</span>
               </button>
             </div>
           </div>
+
+          <!-- Buscador de reservas + Filtro de estado -->
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2.5 p-3 rounded-xl bg-[#FAF8F5] border border-[#EFE8DF]">
+            <div class="relative flex-1">
+              <input id="admin-appt-search" type="text" placeholder="Buscar por clienta, celular, servicio o código (ej. DIDI-1234)..." class="w-full text-xs pl-8 pr-3 py-2 rounded-xl border border-[#E3D9CE] bg-white focus:outline-none focus:border-[#4A382B]" />
+              <i data-lucide="search" class="w-3.5 h-3.5 text-[#8E7866] absolute left-2.5 top-2.5"></i>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="admin-status-filter" class="text-xs rounded-xl border border-[#E3D9CE] bg-white px-3 py-2">
+                <option value="all">Todos los estados</option>
+                <option value="pending">Pendiente de validación</option>
+                <option value="confirmed">Confirmadas</option>
+                <option value="rejected">Rechazadas</option>
+              </select>
+              <span id="admin-appt-count" class="text-[11px] text-[#7C6A5C] whitespace-nowrap">0 citas</span>
+            </div>
+          </div>
+
+          <!-- Vista Lista -->
           <div id="admin-appointments-list" class="space-y-3"></div>
+
+          <!-- Vista Calendario Mensual -->
+          <div id="admin-appointments-calendar-wrap" class="hidden space-y-4">
+            <div class="flex items-center justify-between gap-2 bg-[#FAF8F5] border border-[#E3D9CE] rounded-xl px-2.5 sm:px-4 py-2.5 overflow-hidden">
+              <button id="btn-cal-prev-month" type="button" aria-label="Mes anterior" class="btn-outline px-2 sm:px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center justify-center gap-1 bg-white shrink-0">
+                <i data-lucide="chevron-left" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+                <span class="hidden sm:inline">Anterior</span>
+              </button>
+              <div class="text-center min-w-0 flex-1">
+                <div id="admin-cal-month-title" class="font-editorial text-lg sm:text-xl font-semibold text-[#4A382B] capitalize truncate"></div>
+                <div class="text-[10px] text-[#7C6A5C] flex items-center justify-center gap-2.5 sm:gap-3 mt-0.5">
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#B07625]"></span>Pendiente</span>
+                  <span class="inline-flex items-center gap-1"><span class="w-2 h-2 rounded-full bg-[#3B6E52]"></span>Confirmada</span>
+                </div>
+              </div>
+              <button id="btn-cal-next-month" type="button" aria-label="Mes siguiente" class="btn-outline px-2 sm:px-2.5 py-1.5 rounded-lg text-xs inline-flex items-center justify-center gap-1 bg-white shrink-0">
+                <span class="hidden sm:inline">Siguiente</span>
+                <i data-lucide="chevron-right" class="w-4 h-4 sm:w-3.5 sm:h-3.5"></i>
+              </button>
+            </div>
+
+            <div class="grid grid-cols-7 gap-1.5 text-center text-[10px] uppercase tracking-wider text-[#7C6A5C] font-medium">
+              <div>Lun</div><div>Mar</div><div>Mié</div><div>Jue</div><div>Vie</div><div>Sáb</div><div>Dom</div>
+            </div>
+            <div id="admin-cal-grid" class="grid grid-cols-7 gap-1.5"></div>
+
+            <!-- Citas del día seleccionado en Calendario (con todas las funciones originales) -->
+            <div class="pt-3 border-t border-[#EFE8DF] space-y-2.5">
+              <div class="flex items-center justify-between">
+                <h3 id="admin-cal-selected-day-title" class="font-editorial text-xl font-semibold text-[#4A382B]">Citas del día</h3>
+                <button id="btn-cal-today" type="button" class="text-xs text-[#7C6A5C] underline">Ir a hoy</button>
+              </div>
+              <div id="admin-cal-day-appointments" class="space-y-3"></div>
+            </div>
+          </div>
         </div>
       </section>
 
@@ -1115,6 +1186,16 @@
                 <label class="block text-[#7C6A5C] mb-1">Subtítulo central portada</label>
                 <input id="cfg-hero-subtitle" type="text" class="w-full rounded-xl border border-[#E3D9CE] px-3 py-2" />
               </div>
+
+              <!-- Textos superiores de la página de reserva (web y móvil) -->
+              <div class="p-3 rounded-xl bg-[#FAF8F5] border border-[#EFE8DF] space-y-2 text-xs">
+                <div class="font-medium text-[#4A382B]">Textos superiores en Página de Reserva (Web y Móvil)</div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <input id="cfg-booking-eyebrow" type="text" placeholder="Ej. Beauty Studio Personalizado" class="rounded-lg border border-[#E3D9CE] px-2.5 py-1.5 bg-white" />
+                  <input id="cfg-booking-title" type="text" placeholder="Ej. Reserva tu próximo momento" class="rounded-lg border border-[#E3D9CE] px-2.5 py-1.5 bg-white" />
+                </div>
+                <input id="cfg-booking-subtitle" type="text" placeholder="Ej. Elige tus servicios, selecciona el día en el desplegable..." class="w-full rounded-lg border border-[#E3D9CE] px-2.5 py-1.5 bg-white" />
+              </div>
               <div class="text-xs">
                 <label class="block text-[#7C6A5C] mb-1">Observación al elegir servicio (uñas)</label>
                 <input id="cfg-nails-policy" type="text" class="w-full rounded-xl border border-[#E3D9CE] px-3 py-2" />
@@ -1246,6 +1327,11 @@
               <div class="text-xs">
                 <label class="block text-[#7C6A5C] mb-1">Plantilla WhatsApp de Confirmación (variables: <code class="bg-[#F5F1EB] px-1 rounded">{DIA}</code>, <code class="bg-[#F5F1EB] px-1 rounded">{HORA}</code>, <code class="bg-[#F5F1EB] px-1 rounded">{SERVICIO}</code>, <code class="bg-[#F5F1EB] px-1 rounded">{CLIENTA}</code>)</label>
                 <textarea id="cfg-confirm-wa-template" rows="7" class="w-full rounded-xl border border-[#E3D9CE] p-3 text-xs leading-relaxed"></textarea>
+              </div>
+
+              <div class="text-xs">
+                <label class="block text-[#7C6A5C] mb-1">Plantilla WhatsApp de Reprogramación (variables: <code class="bg-[#F5F1EB] px-1 rounded">{DIA}</code>, <code class="bg-[#F5F1EB] px-1 rounded">{HORA}</code>, <code class="bg-[#F5F1EB] px-1 rounded">{SERVICIO}</code>, <code class="bg-[#F5F1EB] px-1 rounded">{CLIENTA}</code>)</label>
+                <textarea id="cfg-reschedule-wa-template" rows="5" class="w-full rounded-xl border border-[#E3D9CE] p-3 text-xs leading-relaxed"></textarea>
               </div>
 
               <div class="flex items-center gap-4 pt-1">
@@ -1660,15 +1746,22 @@
           </div>
 
           <div class="p-3.5 rounded-xl bg-[#FFFFFF] border border-[#E3D9CE] space-y-2.5 text-xs">
-            <div class="font-semibold text-[#4A382B]">Ajustar reserva (duración, horario o saldo)</div>
+            <div class="flex items-center justify-between gap-2">
+              <div class="font-semibold text-[#4A382B]">Reprogramar o ajustar reserva</div>
+              <label class="inline-flex items-center gap-1.5 text-[11px] text-[#7C6A5C] cursor-pointer">
+                <input id="edit-appt-force-mode" type="checkbox" class="w-3.5 h-3.5 accent-[#4A382B]" />
+                <span>Horario especial</span>
+              </label>
+            </div>
             <div class="grid grid-cols-2 gap-2">
               <div>
                 <label class="block text-[#7C6A5C] mb-0.5">Fecha</label>
                 <input id="edit-appt-date" type="date" class="w-full rounded-lg border border-[#E3D9CE] px-2.5 py-1.5" />
               </div>
               <div>
-                <label class="block text-[#7C6A5C] mb-0.5">Hora inicio</label>
-                <input id="edit-appt-time" type="time" step="1800" class="w-full rounded-lg border border-[#E3D9CE] px-2.5 py-1.5" />
+                <label class="block text-[#7C6A5C] mb-0.5">Hora inicio (disponibilidad real)</label>
+                <select id="edit-appt-time-select" class="w-full rounded-lg border border-[#E3D9CE] px-2.5 py-2 bg-[#FAF8F5] text-xs"></select>
+                <input id="edit-appt-time" type="time" step="1800" class="hidden w-full rounded-lg border border-[#E3D9CE] px-2.5 py-1.5" />
               </div>
               <div>
                 <label class="block text-[#7C6A5C] mb-0.5">Duración (min)</label>
@@ -1679,6 +1772,7 @@
                 <input id="edit-appt-total" type="number" step="1" min="0" class="w-full rounded-lg border border-[#E3D9CE] px-2.5 py-1.5" />
               </div>
             </div>
+            <div id="edit-appt-avail-note" class="text-[11px] text-[#3B6E52]"></div>
             <div>
               <label class="block text-[#7C6A5C] mb-0.5">Nota interna de Diveana</label>
               <input id="edit-appt-note" type="text" placeholder="Ej. Diseño con relieve, +30 min extra" class="w-full rounded-lg border border-[#E3D9CE] px-2.5 py-1.5" />
@@ -1695,6 +1789,10 @@
           <span>Copiar mensaje</span>
         </button>
         <button id="btn-admin-save-appt" type="button" class="btn-outline px-4 py-2 rounded-xl text-xs font-medium">Guardar cambios</button>
+        <button id="btn-admin-reschedule-wa-appt" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium bg-[#7C5A44] text-white hover:bg-[#624532] inline-flex items-center gap-1.5">
+          <i data-lucide="calendar-clock" class="w-3.5 h-3.5"></i>
+          <span>WhatsApp Reprogramación</span>
+        </button>
         <button id="btn-admin-confirm-appt" type="button" class="btn-outline px-4 py-2 rounded-xl text-xs font-medium">Confirmar</button>
         <button id="btn-admin-confirm-wa-appt" type="button" class="btn-primary px-4 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5">
           <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
@@ -1817,6 +1915,18 @@ Didi Studio
 
 *Confirmación de Cita*`;
 
+      const DEFAULT_RESCHEDULE_WA_TEMPLATE = `Hola {CLIENTA} \u2728
+Tu cita en Didi Studio ha sido *reprogramada* con éxito:
+
+Nuevo día: {DIA}
+Nueva hora: {HORA}
+Servicio: {SERVICIO}
+
+Av Benavides 2979, oficinas boutique Miraflores, oficina 302. Recuerda traer documento para el ingreso en recepción.
+
+¡Te esperamos!
+Didi Studio`;
+
       const ALL_CONFIGURABLE_SLOTS = [];
       for (let m = 8 * 60; m <= 20 * 60 + 30; m += 30) {
         ALL_CONFIGURABLE_SLOTS.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
@@ -1877,6 +1987,9 @@ Didi Studio
           heroEyebrow: 'Beauty Studio Personalizado',
           heroTitle: 'Belleza en cada detalle',
           heroSubtitle: 'Uñas · Pestañas · Cejas · Depilación. Separa tu próximo momento Didi de forma rápida y personalizada.',
+          bookingEyebrow: 'Beauty Studio Personalizado',
+          bookingTitle: 'Reserva tu próximo momento',
+          bookingSubtitle: 'Elige tus servicios, selecciona el día en el desplegable y separa tu horario en segundos.',
           heroMediaUrl: '',
           hasCustomHeroMedia: false,
           heroPosterDataUrl: '',
@@ -1904,6 +2017,7 @@ Didi Studio
           autoConfirmMinutes: 10,
           defaultDeposit: 35,
           confirmWhatsappTemplate: DEFAULT_CONFIRM_WA_TEMPLATE,
+          rescheduleWhatsappTemplate: DEFAULT_RESCHEDULE_WA_TEMPLATE,
           standardSlots: DEFAULT_STANDARD_SLOTS,
           customDateSlots: {},
           enableNewClientPromo: true,
@@ -1995,6 +2109,11 @@ Didi Studio
       let editingServiceId = null;
       let renamingCategoryName = null;
       let pendingDeleteServiceId = null;
+      let adminApptSearch = '';
+      let adminApptView = 'list'; // 'list' | 'calendar'
+      let adminCalYear = new Date().getFullYear();
+      let adminCalMonth = new Date().getMonth();
+      let adminCalSelectedDate = toISODate(new Date());
       let autoConfirmTimer = null;
       let activeClientLoyalty = null; // { type: 'new'|'frequent', name, phone, email, dob }
       let step3Mode = 'lookup';       // 'lookup' | 'recognized' | 'new' 
@@ -2326,6 +2445,30 @@ Didi Studio
         window.open(url, '_blank', 'noopener');
       }
 
+      function buildRescheduleWhatsappMessage(appt) {
+        const tpl = state.config.rescheduleWhatsappTemplate || DEFAULT_RESCHEDULE_WA_TEMPLATE;
+        const dia = formatLongDateEs(appt.date);
+        const hora = formatTime12(appt.startTime);
+        const servicio = (appt.services || []).map(s => s.name + (s.qty > 1 ? ' ×' + s.qty : '')).join(', ');
+        const clienta = (appt.clientData && (appt.clientData.fullName || Object.values(appt.clientData)[0])) || '';
+        return tpl
+          .replace(/\{DIA\}/g, dia)
+          .replace(/\{HORA\}/g, hora)
+          .replace(/\{SERVICIO\}/g, servicio)
+          .replace(/\{CLIENTA\}/g, clienta);
+      }
+
+      function openRescheduleWhatsapp(appt) {
+        const phone = formatPeruPhone(appt.clientData && appt.clientData.phone);
+        if (!phone) {
+          showToast('Esta cita no tiene un número de WhatsApp registrado.', 'warn');
+          return;
+        }
+        const text = buildRescheduleWhatsappMessage(appt);
+        const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank', 'noopener');
+      }
+
       // ================= UTILIDADES ================= 
       function timeToMin(hhmm) {
         const [h, m] = (hhmm || '00:00').split(':').map(Number);
@@ -2545,11 +2688,15 @@ Didi Studio
         imgEl.classList.remove('hidden');
         vidEl.poster = posterToUse;
 
-        // Si ya está cargado el mismo video HTTPS y tiene fotogramas, solo reanudar sin recargar ni parpadear negro
+        // Si ya está cargado el mismo video HTTPS y reproduciéndose, no recargar ni parpadear
         if (!isPreview && srcUrl.startsWith('https://') && vidEl.getAttribute('data-loaded-src') === srcUrl && vidEl.readyState >= 2) {
-          vidEl.classList.remove('hidden');
-          vidEl.style.opacity = '1';
-          if (vidEl.paused) vidEl.play().catch(() => {});
+          if (!vidEl.paused) {
+            vidEl.classList.remove('hidden');
+            vidEl.style.opacity = '1';
+          } else {
+            const rp = vidEl.play();
+            if (rp && rp.catch) rp.catch(() => { vidEl.classList.add('hidden'); });
+          }
           return;
         }
 
@@ -2560,7 +2707,41 @@ Didi Studio
         vidEl.autoplay = true;
         vidEl.setAttribute('muted', '');
         vidEl.setAttribute('playsinline', '');
-        if (!isPreview) vidEl.style.opacity = '0';
+        vidEl.setAttribute('webkit-playsinline', '');
+
+        // CRÍTICO para iPhone en Modo Ahorro de Batería: mantener el <video> oculto (display:none)
+        // hasta que onplaying confirme que arrancó. Así iOS jamás dibuja el botón gris de Play.
+        if (!isPreview) {
+          vidEl.classList.add('hidden');
+          vidEl.style.opacity = '0';
+        } else {
+          vidEl.classList.remove('hidden');
+          vidEl.style.opacity = '1';
+        }
+
+        let unlockAttached = false;
+        function tryAutoplay() {
+          const p = vidEl.play();
+          if (p && p.catch) {
+            p.catch(() => {
+              if (!isPreview) {
+                vidEl.classList.add('hidden');
+                vidEl.style.opacity = '0';
+                if (!unlockAttached) {
+                  unlockAttached = true;
+                  const unlock = () => {
+                    vidEl.play().then(() => {
+                      vidEl.classList.remove('hidden');
+                      vidEl.style.opacity = '1';
+                    }).catch(() => {});
+                  };
+                  document.addEventListener('touchstart', unlock, { once: true, passive: true });
+                  document.addEventListener('click', unlock, { once: true });
+                }
+              }
+            });
+          }
+        }
 
         vidEl.onloadedmetadata = () => {
           if (vidEl.videoWidth === 0 || vidEl.videoHeight === 0) {
@@ -2573,28 +2754,27 @@ Didi Studio
           if (typeof seekTime === 'number' && seekTime > 0 && isFinite(vidEl.duration) && seekTime < vidEl.duration) {
             try { vidEl.currentTime = seekTime; } catch (e) {}
           }
-          const p = vidEl.play();
-          if (p && p.catch) {
-            p.catch(() => {
-              if (!isPreview) {
-                const unlock = () => { vidEl.play().catch(() => {}); };
-                document.addEventListener('touchstart', unlock, { once: true, passive: true });
-                document.addEventListener('click', unlock, { once: true });
-              }
-            });
-          }
+          tryAutoplay();
         };
         vidEl.onplaying = () => {
-          vidEl.style.opacity = '1';
+          vidEl.classList.remove('hidden');
+          requestAnimationFrame(() => { vidEl.style.opacity = '1'; });
+        };
+        vidEl.onpause = () => {
+          // Si iOS pausa el video en modo ahorro, ocultarlo sobre el fotograma para evitar el ícono Play
+          if (!isPreview && !vidEl.ended && vidEl.currentTime < 0.2) {
+            vidEl.classList.add('hidden');
+            vidEl.style.opacity = '0';
+          }
         };
         vidEl.onloadeddata = () => {
           if (!isPreview && !isMob && !state.config.heroPosterDataUrl) {
             captureVideoFirstFrame(vidEl, imgEl);
           }
-          vidEl.play().catch(() => {});
+          tryAutoplay();
         };
         vidEl.oncanplay = () => {
-          vidEl.play().catch(() => {});
+          tryAutoplay();
         };
         vidEl.onerror = () => {
           vidEl.classList.add('hidden');
@@ -2603,8 +2783,8 @@ Didi Studio
         };
         vidEl.setAttribute('data-loaded-src', srcUrl);
         vidEl.src = srcUrl;
-        vidEl.classList.remove('hidden');
         vidEl.load();
+        tryAutoplay();
       }
 
       function renderHeroMedia(preserveTime) {
@@ -2779,6 +2959,9 @@ Didi Studio
         document.getElementById('hero-eyebrow-display').textContent = state.config.heroEyebrow || 'Beauty Studio Personalizado';
         document.getElementById('hero-title-display').textContent = state.config.heroTitle || 'Belleza en cada detalle';
         document.getElementById('hero-subtitle-display').textContent = state.config.heroSubtitle || '';
+        document.getElementById('booking-eyebrow-display').textContent = state.config.bookingEyebrow || 'Beauty Studio Personalizado';
+        document.getElementById('booking-title-display').textContent = state.config.bookingTitle || 'Reserva tu próximo momento';
+        document.getElementById('booking-subtitle-display').textContent = state.config.bookingSubtitle || 'Elige tus servicios, selecciona el día en el desplegable y separa tu horario en segundos.';
         document.getElementById('nails-policy-text').textContent = state.config.nailsPolicyText || 'Todos los precios de uñas son en base a francesa o color entero, diseños tienen costo adicional.';
         const dtEl = document.getElementById('design-photo-title-text');
         if (dtEl) dtEl.textContent = state.config.designPhotoTitle || 'Adjunta una imagen de referencia o estado actual';
@@ -2788,19 +2971,23 @@ Didi Studio
         const immBadge = document.getElementById('client-immediate-badge');
         const landPill = document.getElementById('landing-immediate-pill');
         const antNote = document.getElementById('hero-anticipation-note');
+        const antTxt = state.config.immediateMode
+          ? `Turnos disponibles para hoy (desde +${state.config.immediateMarginMin} min)`
+          : 'Reservas con mínimo 1 día de anticipación';
         if (state.config.immediateMode) {
           immBadge.classList.remove('hidden');
           landPill.classList.remove('hidden');
-          antNote.textContent = `Turnos disponibles para hoy (desde +${state.config.immediateMarginMin} min)`;
         } else {
           immBadge.classList.add('hidden');
           landPill.classList.add('hidden');
-          antNote.textContent = 'Reservas con mínimo 1 día de anticipación';
         }
+        if (antNote) antNote.textContent = antTxt;
 
         const mon = state.config.weeklyHours[1];
         if (mon && mon.open) {
-          document.getElementById('hero-hours-note').textContent = `Horario base: ${formatTime12(mon.start)} – ${formatTime12(mon.end)}`;
+          const hrsTxt = `Horario base: ${formatTime12(mon.start)} – ${formatTime12(mon.end)}`;
+          const hrsEl = document.getElementById('hero-hours-note');
+          if (hrsEl) hrsEl.textContent = hrsTxt;
         }
         renderSocials();
         renderLoyaltyVisibility();
@@ -3129,7 +3316,7 @@ Didi Studio
         renderSlots();
       }
 
-      function isSlotRangeAvailable(isoDate, startMin, durationMin) {
+      function isSlotRangeAvailable(isoDate, startMin, durationMin, excludeApptId = null) {
         const seats = Math.max(1, Number(state.config.seats || 1));
         const endMin = startMin + durationMin;
 
@@ -3140,7 +3327,7 @@ Didi Studio
           if (startMin < bEnd && endMin > bStart) return false;
         }
 
-        const activeAppts = state.appointments.filter(a => a.date === isoDate && a.status !== 'rejected');
+        const activeAppts = state.appointments.filter(a => a.date === isoDate && a.status !== 'rejected' && a.id !== excludeApptId);
         for (let t = startMin; t < endMin; t += 30) {
           let overlapping = 0;
           for (const a of activeAppts) {
@@ -3637,29 +3824,14 @@ Didi Studio
         renderAdminIntegrations();
       }
 
-      function renderAdminAppointments() {
-        const filter = document.getElementById('admin-status-filter').value;
-        const pending = state.appointments.filter(a => a.status === 'pending');
-        const confirmed = state.appointments.filter(a => a.status === 'confirmed');
-        const ocrWarn = state.appointments.filter(a => a.status !== 'rejected' && (!a.ocr || a.ocr.status !== 'verificado'));
-        const totalDep = state.appointments.filter(a => a.status !== 'rejected').reduce((acc, a) => acc + Number(a.depositAmount || 0), 0);
-
-        document.getElementById('kpi-pending').textContent = pending.length;
-        document.getElementById('kpi-confirmed').textContent = confirmed.length;
-        document.getElementById('kpi-ocr-warn').textContent = ocrWarn.length;
-        document.getElementById('kpi-deposits').textContent = `S/ ${totalDep.toFixed(2)}`;
-
-        const list = state.appointments.filter(a => filter === 'all' || a.status === filter);
-        const container = document.getElementById('admin-appointments-list');
-
+      function renderAppointmentCardsInto(container, list, emptyMsg) {
         if (list.length === 0) {
-          container.innerHTML = '<div class="text-xs text-[#7C6A5C] text-center py-8 bg-[#FAF8F5] rounded-xl border border-dashed border-[#E3D9CE]">No hay citas registradas en este filtro todavía.</div>';
+          container.innerHTML = `<div class="text-xs text-[#7C6A5C] text-center py-8 bg-[#FAF8F5] rounded-xl border border-dashed border-[#E3D9CE]">${emptyMsg}</div>`;
           return;
         }
-
         container.innerHTML = list.map(a => {
           const statusBadge = a.status === 'confirmed'
-            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#E9F3EC] text-[#3B6E52]">Confirmada${a.autoConfirmed ? ' (Auto 30m)' : ''}</span>`
+            ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#E9F3EC] text-[#3B6E52]">Confirmada${a.autoConfirmed ? ' (Auto)' : ''}</span>`
             : a.status === 'rejected'
               ? '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FDF0F0] text-[#A14040]">Rechazada</span>'
               : '<span class="px-2.5 py-0.5 rounded-full text-[11px] font-medium bg-[#FEF6E6] text-[#B07625]">Pendiente</span>';
@@ -3667,7 +3839,9 @@ Didi Studio
             ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#E9F3EC] text-[#3B6E52]">OCR Verificado</span>'
             : '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#FDF0F0] text-[#A14040]">Revisar voucher</span>';
           const designBadge = a.designPhoto
-            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F3ECE6] text-[#4A382B]">Con foto de diseño</span>' : '';
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F3ECE6] text-[#4A382B]">Con foto adjunta</span>' : '';
+          const reschedBadge = a.rescheduled
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F3EAE2] text-[#7C5A44]">Reprogramada</span>' : '';
           const countdown = a.status === 'pending'
             ? `<span data-countdown-to="${a.autoConfirmAt}" class="text-[11px] font-medium text-[#B07625]"></span>` : '';
           const clientName = a.clientData.fullName || Object.values(a.clientData)[0] || 'Clienta';
@@ -3680,7 +3854,7 @@ Didi Studio
                   <span class="font-semibold text-sm text-[#4A382B]">${clientName}</span>
                   <span class="text-xs text-[#7C6A5C]">${clientPhone}</span>
                   <span class="text-[10px] text-[#8E7866] font-mono">${a.code}</span>
-                  ${statusBadge} ${ocrBadge} ${designBadge} ${countdown}
+                  ${statusBadge} ${ocrBadge} ${designBadge} ${reschedBadge} ${countdown}
                 </div>
                 <div class="text-xs text-[#4A382B]">
                   <strong>${formatLongDateEs(a.date)}</strong> · ${formatTime12(a.startTime)} – ${formatTime12(minToTime(timeToMin(a.startTime) + Number(a.durationMin)))} (${a.durationMin} min)
@@ -3691,7 +3865,7 @@ Didi Studio
                 ${a.adminNote ? `<div class="text-[11px] text-[#8E5B3A]">Nota: ${a.adminNote}</div>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
-                <button type="button" data-open-appt="${a.id}" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-medium">Ver voucher / Editar</button>
+                <button type="button" data-open-appt="${a.id}" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-medium">Ver / Reprogramar</button>
                 ${a.status === 'pending' ? `
                   <button type="button" data-quick-confirm="${a.id}" class="btn-primary px-3 py-1.5 rounded-lg text-xs font-medium">Confirmar</button>
                   <button type="button" data-quick-reject="${a.id}" class="px-3 py-1.5 rounded-lg text-xs font-medium text-[#A14040] border border-[#E8CACA] bg-[#FDF5F5]">Rechazar</button>
@@ -3718,7 +3892,111 @@ Didi Studio
           const appt = state.appointments.find(x => x.id === btn.getAttribute('data-copy-wa-confirm'));
           if (appt) copyText(buildConfirmWhatsappMessage(appt));
         }));
+      }
+
+      function renderAdminCalendar(filteredList) {
+        const monthDate = new Date(adminCalYear, adminCalMonth, 1);
+        document.getElementById('admin-cal-month-title').textContent = monthDate.toLocaleDateString('es-PE', { month: 'long', year: 'numeric' });
+
+        const firstDow = (monthDate.getDay() + 6) % 7; // 0 = Lunes ... 6 = Domingo
+        const daysInMonth = new Date(adminCalYear, adminCalMonth + 1, 0).getDate();
+        const todayIso = toISODate(new Date());
+
+        const byDate = {};
+        filteredList.forEach(a => {
+          if (!byDate[a.date]) byDate[a.date] = [];
+          byDate[a.date].push(a);
+        });
+
+        let cells = '';
+        for (let i = 0; i < firstDow; i++) {
+          cells += '<div class="h-16 sm:h-20 rounded-xl bg-[#FAF8F5]/50 border border-transparent"></div>';
+        }
+        for (let day = 1; day <= daysInMonth; day++) {
+          const iso = `${adminCalYear}-${String(adminCalMonth + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+          const dayAppts = byDate[iso] || [];
+          const pendCount = dayAppts.filter(a => a.status === 'pending').length;
+          const confCount = dayAppts.filter(a => a.status === 'confirmed').length;
+          const isSel = iso === adminCalSelectedDate;
+          const isToday = iso === todayIso;
+
+          cells += `
+            <button type="button" data-cal-day="${iso}" class="h-16 sm:h-20 p-1.5 rounded-xl border text-left flex flex-col justify-between transition ${isSel ? 'border-[#4A382B] bg-[#FAF4EC] ring-1 ring-[#4A382B]' : 'border-[#E3D9CE] bg-white hover:border-[#8E7866]'}">
+              <div class="flex items-center justify-between w-full">
+                <span class="text-xs font-semibold ${isToday ? 'px-1.5 py-0.5 rounded-full bg-[#4A382B] text-white text-[10px]' : 'text-[#4A382B]'}">${day}</span>
+                ${dayAppts.length > 0 ? `<span class="text-[10px] font-medium text-[#7C6A5C]">${dayAppts.length}</span>` : ''}
+              </div>
+              <div class="flex flex-wrap items-center gap-1">
+                ${pendCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-[#FEF6E6] text-[#B07625]">${pendCount}P</span>` : ''}
+                ${confCount > 0 ? `<span class="px-1.5 py-0.5 rounded-full text-[9px] font-medium bg-[#E9F3EC] text-[#3B6E52]">${confCount}C</span>` : ''}
+              </div>
+            </button>
+          `;
+        }
+
+        const grid = document.getElementById('admin-cal-grid');
+        grid.innerHTML = cells;
+        grid.querySelectorAll('[data-cal-day]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            adminCalSelectedDate = btn.getAttribute('data-cal-day');
+            renderAdminAppointments();
+          });
+        });
+
+        document.getElementById('admin-cal-selected-day-title').textContent = `Citas · ${formatLongDateEs(adminCalSelectedDate)}`;
+        const dayList = (byDate[adminCalSelectedDate] || []).sort((a, b) => a.startTime.localeCompare(b.startTime));
+        renderAppointmentCardsInto(
+          document.getElementById('admin-cal-day-appointments'),
+          dayList,
+          'No hay citas registradas para esta fecha con el filtro actual.'
+        );
+      }
+
+      function renderAdminAppointments() {
+        const filter = document.getElementById('admin-status-filter').value;
+        const q = adminApptSearch.trim().toLowerCase();
+
+        const pending = state.appointments.filter(a => a.status === 'pending');
+        const confirmed = state.appointments.filter(a => a.status === 'confirmed');
+        const ocrWarn = state.appointments.filter(a => a.status !== 'rejected' && (!a.ocr || a.ocr.status !== 'verificado'));
+        const totalDep = state.appointments.filter(a => a.status !== 'rejected').reduce((acc, a) => acc + Number(a.depositAmount || 0), 0);
+
+        document.getElementById('kpi-pending').textContent = pending.length;
+        document.getElementById('kpi-confirmed').textContent = confirmed.length;
+        document.getElementById('kpi-ocr-warn').textContent = ocrWarn.length;
+        document.getElementById('kpi-deposits').textContent = `S/ ${totalDep.toFixed(2)}`;
+
+        const list = state.appointments.filter(a => {
+          if (filter !== 'all' && a.status !== filter) return false;
+          if (q) {
+            const clientStr = `${(a.clientData && a.clientData.fullName) || ''} ${(a.clientData && a.clientData.phone) || ''} ${(a.clientData && a.clientData.email) || ''}`.toLowerCase();
+            const srvStr = (a.services || []).map(x => x.name).join(' ').toLowerCase();
+            const codeStr = String(a.code || '').toLowerCase();
+            if (!clientStr.includes(q) && !srvStr.includes(q) && !codeStr.includes(q)) return false;
+          }
+          return true;
+        });
+
+        const countEl = document.getElementById('admin-appt-count');
+        if (countEl) countEl.textContent = `${list.length} ${list.length === 1 ? 'cita' : 'citas'}`;
+
+        const listEl = document.getElementById('admin-appointments-list');
+        const calWrap = document.getElementById('admin-appointments-calendar-wrap');
+        document.getElementById('btn-appt-view-list').classList.toggle('active', adminApptView === 'list');
+        document.getElementById('btn-appt-view-calendar').classList.toggle('active', adminApptView === 'calendar');
+
+        if (adminApptView === 'calendar') {
+          listEl.classList.add('hidden');
+          calWrap.classList.remove('hidden');
+          renderAdminCalendar(list);
+        } else {
+          calWrap.classList.add('hidden');
+          listEl.classList.remove('hidden');
+          renderAppointmentCardsInto(listEl, list, 'No se encontraron citas con ese criterio de búsqueda o filtro.');
+        }
+
         updatePendingCountdowns();
+        if (window.lucide) window.lucide.createIcons();
       }
 
       function updateAppointmentStatus(id, status) {
@@ -3757,9 +4035,73 @@ Didi Studio
         document.getElementById('edit-appt-duration').value = appt.durationMin;
         document.getElementById('edit-appt-total').value = appt.totalAmount;
         document.getElementById('edit-appt-note').value = appt.adminNote || '';
+        document.getElementById('edit-appt-force-mode').checked = false;
+        refreshEditApptAvailableSlots(appt.startTime);
         checkEditAppointmentConflict();
         document.getElementById('modal-admin-appointment').classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
+      }
+
+      function refreshEditApptAvailableSlots(preferredTime) {
+        const dt = document.getElementById('edit-appt-date').value;
+        const dur = Math.max(30, Number(document.getElementById('edit-appt-duration').value || 90));
+        const forceMode = document.getElementById('edit-appt-force-mode').checked;
+        const selEl = document.getElementById('edit-appt-time-select');
+        const inpEl = document.getElementById('edit-appt-time');
+        const noteEl = document.getElementById('edit-appt-avail-note');
+
+        selEl.classList.toggle('hidden', forceMode);
+        inpEl.classList.toggle('hidden', !forceMode);
+        if (forceMode) {
+          noteEl.textContent = 'Modo horario especial activo: puedes ingresar cualquier hora libremente.';
+          return;
+        }
+        if (!dt) {
+          selEl.innerHTML = '<option value="">Elige fecha</option>';
+          return;
+        }
+
+        const [y, m, d] = dt.split('-').map(Number);
+        const dow = new Date(y, m - 1, d).getDay();
+        const dayCfg = state.config.weeklyHours[dow];
+        const customForDay = state.config.customDateSlots && state.config.customDateSlots[dt];
+        const candidateTimes = (Array.isArray(customForDay) && customForDay.length > 0)
+          ? [...customForDay].sort()
+          : ((Array.isArray(state.config.standardSlots) && state.config.standardSlots.length > 0)
+              ? [...state.config.standardSlots].sort()
+              : DEFAULT_STANDARD_SLOTS);
+
+        const openMin = dayCfg ? timeToMin(dayCfg.start) : timeToMin('09:30');
+        const closeMin = dayCfg ? timeToMin(dayCfg.end) : timeToMin('18:00');
+        const available = [];
+
+        if (customForDay || (dayCfg && dayCfg.open)) {
+          for (const hhmm of candidateTimes) {
+            const t = timeToMin(hhmm);
+            if (!customForDay && (t < openMin || t + dur > closeMin)) continue;
+            if (isSlotRangeAvailable(dt, t, dur, editingAppointmentId)) {
+              available.push(hhmm);
+            }
+          }
+        }
+
+        const currentTarget = preferredTime || inpEl.value;
+        const opts = [...available];
+        if (currentTarget && !opts.includes(currentTarget)) {
+          opts.unshift(currentTarget);
+        }
+
+        if (opts.length === 0) {
+          selEl.innerHTML = '<option value="">Sin horarios libres (activa Horario especial)</option>';
+          noteEl.textContent = 'No hay turnos estándar libres para esa fecha/duración. Activa "Horario especial" si deseas forzar uno.';
+        } else {
+          selEl.innerHTML = opts.map(t => {
+            const isAvail = available.includes(t);
+            return `<option value="${t}" ${t === currentTarget ? 'selected' : ''}>${formatTime12(t)}${isAvail ? ' · Disponible' : ' · Actual (fuera de estándar)'}</option>`;
+          }).join('');
+          inpEl.value = selEl.value;
+          noteEl.textContent = `${available.length} horario(s) realmente disponible(s) en tu calendario para ${dur} min.`;
+        }
       }
 
       function checkEditAppointmentConflict() {
@@ -4318,6 +4660,9 @@ Didi Studio
         document.getElementById('cfg-hero-eyebrow').value = state.config.heroEyebrow || '';
         document.getElementById('cfg-hero-title').value = state.config.heroTitle || '';
         document.getElementById('cfg-hero-subtitle').value = state.config.heroSubtitle || '';
+        document.getElementById('cfg-booking-eyebrow').value = state.config.bookingEyebrow || 'Beauty Studio Personalizado';
+        document.getElementById('cfg-booking-title').value = state.config.bookingTitle || 'Reserva tu próximo momento';
+        document.getElementById('cfg-booking-subtitle').value = state.config.bookingSubtitle || '';
         document.getElementById('cfg-nails-policy').value = state.config.nailsPolicyText || '';
         document.getElementById('cfg-design-title').value = state.config.designPhotoTitle || 'Adjunta una imagen de referencia o estado actual';
         document.getElementById('cfg-design-helper').value = state.config.designPhotoHelperText || '';
@@ -4339,6 +4684,7 @@ Didi Studio
         document.getElementById('cfg-bank-cci').value = state.config.bankCci || '';
         document.getElementById('cfg-popup-text').value = state.config.popupText || '';
         document.getElementById('cfg-confirm-wa-template').value = state.config.confirmWhatsappTemplate || DEFAULT_CONFIRM_WA_TEMPLATE;
+        document.getElementById('cfg-reschedule-wa-template').value = state.config.rescheduleWhatsappTemplate || DEFAULT_RESCHEDULE_WA_TEMPLATE;
         document.getElementById('admin-qr-preview').src = state.config.qrDataUrl || DEFAULT_QR_SVG;
 
         const fList = document.getElementById('admin-form-fields-list');
@@ -4802,6 +5148,22 @@ Didi Studio
           document.getElementById('design-photo-preview-wrap').classList.add('hidden');
         });
 
+        // Icono informativo "i" de anticipación/horario (toque en móvil + hover en web)
+        const infoBtn = document.getElementById('btn-schedule-info');
+        const infoPop = document.getElementById('schedule-info-popover');
+        const infoWrap = document.getElementById('schedule-info-wrap');
+        if (infoBtn && infoPop) {
+          infoBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            infoPop.classList.toggle('hidden');
+          });
+          document.addEventListener('click', (e) => {
+            if (infoWrap && !infoWrap.contains(e.target)) {
+              infoPop.classList.add('hidden');
+            }
+          });
+        }
+
         // Desplegable día
         document.getElementById('day-dropdown').addEventListener('change', (e) => {
           selectedDate = e.target.value;
@@ -4860,19 +5222,79 @@ Didi Studio
         document.getElementById('btn-export-appointments-xlsx').addEventListener('click', exportAppointmentsExcel);
         document.getElementById('btn-close-admin-appt').addEventListener('click', () => document.getElementById('modal-admin-appointment').classList.add('hidden'));
 
-        document.getElementById('btn-admin-save-appt').addEventListener('click', () => {
+        // Buscador y vista Lista / Calendario en Bandeja de Citas
+        document.getElementById('admin-appt-search').addEventListener('input', (e) => {
+          adminApptSearch = e.target.value;
+          renderAdminAppointments();
+        });
+        document.getElementById('btn-appt-view-list').addEventListener('click', () => {
+          adminApptView = 'list';
+          renderAdminAppointments();
+        });
+        document.getElementById('btn-appt-view-calendar').addEventListener('click', () => {
+          adminApptView = 'calendar';
+          renderAdminAppointments();
+        });
+        document.getElementById('btn-cal-prev-month').addEventListener('click', () => {
+          adminCalMonth--;
+          if (adminCalMonth < 0) { adminCalMonth = 11; adminCalYear--; }
+          renderAdminAppointments();
+        });
+        document.getElementById('btn-cal-next-month').addEventListener('click', () => {
+          adminCalMonth++;
+          if (adminCalMonth > 11) { adminCalMonth = 0; adminCalYear++; }
+          renderAdminAppointments();
+        });
+        document.getElementById('btn-cal-today').addEventListener('click', () => {
+          const now = new Date();
+          adminCalYear = now.getFullYear();
+          adminCalMonth = now.getMonth();
+          adminCalSelectedDate = toISODate(now);
+          renderAdminAppointments();
+        });
+
+        // Selector de disponibilidad real y modo horario especial al reprogramar
+        document.getElementById('edit-appt-time-select').addEventListener('change', (e) => {
+          document.getElementById('edit-appt-time').value = e.target.value;
+          checkEditAppointmentConflict();
+        });
+        document.getElementById('edit-appt-force-mode').addEventListener('change', () => {
+          refreshEditApptAvailableSlots(document.getElementById('edit-appt-time').value);
+          checkEditAppointmentConflict();
+        });
+        document.getElementById('edit-appt-date').addEventListener('change', () => {
+          refreshEditApptAvailableSlots();
+          checkEditAppointmentConflict();
+        });
+        document.getElementById('edit-appt-duration').addEventListener('change', () => {
+          refreshEditApptAvailableSlots();
+          checkEditAppointmentConflict();
+        });
+
+        function saveEditedAppointment(alsoSendRescheduleWa) {
           const appt = state.appointments.find(a => a.id === editingAppointmentId);
           if (!appt) return;
-          appt.date = document.getElementById('edit-appt-date').value;
-          appt.startTime = document.getElementById('edit-appt-time').value;
+          const forceMode = document.getElementById('edit-appt-force-mode').checked;
+          const newDate = document.getElementById('edit-appt-date').value;
+          const newTime = forceMode ? document.getElementById('edit-appt-time').value : document.getElementById('edit-appt-time-select').value;
+          if (!newDate || !newTime) { showToast('Elige una fecha y hora válida', 'warn'); return; }
+          const changedSchedule = appt.date !== newDate || appt.startTime !== newTime;
+          appt.date = newDate;
+          appt.startTime = newTime;
           appt.durationMin = Math.max(30, Number(document.getElementById('edit-appt-duration').value || 90));
           appt.totalAmount = Math.max(0, Number(document.getElementById('edit-appt-total').value || 0));
           appt.adminNote = document.getElementById('edit-appt-note').value.trim();
-          saveStateImmediately('edit_appointment');
+          if (changedSchedule) appt.rescheduled = true;
+          saveStateImmediately(changedSchedule ? 'reschedule_appointment' : 'edit_appointment');
           renderAdminAppointments();
+          renderSlots();
           document.getElementById('modal-admin-appointment').classList.add('hidden');
-          showToast('Cambios guardados en la cita');
-        });
+          showToast(changedSchedule ? 'Cita reprogramada y horario anterior liberado' : 'Cambios guardados en la cita');
+          if (alsoSendRescheduleWa) openRescheduleWhatsapp(appt);
+        }
+
+        document.getElementById('btn-admin-save-appt').addEventListener('click', () => saveEditedAppointment(false));
+        document.getElementById('btn-admin-reschedule-wa-appt').addEventListener('click', () => saveEditedAppointment(true));
         // Botón Mostrar más / Mostrar menos en lista de servicios
         document.getElementById('btn-toggle-more-services').addEventListener('click', () => {
           servicesExpanded = !servicesExpanded;
@@ -5267,6 +5689,9 @@ Didi Studio
           state.config.heroEyebrow = document.getElementById('cfg-hero-eyebrow').value.trim();
           state.config.heroTitle = document.getElementById('cfg-hero-title').value.trim();
           state.config.heroSubtitle = document.getElementById('cfg-hero-subtitle').value.trim();
+          state.config.bookingEyebrow = document.getElementById('cfg-booking-eyebrow').value.trim();
+          state.config.bookingTitle = document.getElementById('cfg-booking-title').value.trim();
+          state.config.bookingSubtitle = document.getElementById('cfg-booking-subtitle').value.trim();
           state.config.nailsPolicyText = document.getElementById('cfg-nails-policy').value.trim();
           state.config.designPhotoTitle = document.getElementById('cfg-design-title').value.trim() || 'Adjunta una imagen de referencia o estado actual';
           state.config.designPhotoHelperText = document.getElementById('cfg-design-helper').value.trim();
@@ -5320,6 +5745,7 @@ Didi Studio
           state.config.bankCci = document.getElementById('cfg-bank-cci').value.trim();
           state.config.popupText = document.getElementById('cfg-popup-text').value;
           state.config.confirmWhatsappTemplate = document.getElementById('cfg-confirm-wa-template').value;
+          state.config.rescheduleWhatsappTemplate = document.getElementById('cfg-reschedule-wa-template').value;
           saveStateImmediately('save_payments');
           showToast('Datos de pago y pop-up guardados');
         });
@@ -5465,8 +5891,8 @@ Didi Studio
         renderSummary();
         updateLastSavedBadges();
         checkAutoConfirmAppointments();
-        hydrateMediaFromIDB();
         hydrateFromSupabase(false);
+        hydrateMediaFromIDB();
         if (autoConfirmTimer) clearInterval(autoConfirmTimer);
         autoConfirmTimer = setInterval(checkAutoConfirmAppointments, 1000);
         if (window.lucide) window.lucide.createIcons();
