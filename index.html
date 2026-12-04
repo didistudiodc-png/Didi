@@ -1404,6 +1404,11 @@
                 <textarea id="cfg-reschedule-wa-template" rows="5" class="w-full rounded-xl border border-[#E3D9CE] p-3 text-xs leading-relaxed"></textarea>
               </div>
 
+              <div class="text-xs">
+                <label class="block text-[#7C6A5C] mb-1">Plantilla WhatsApp de Rechazo / Cancelación (variables: <code class="bg-[#F5F1EB] px-1 rounded">{CLIENTA}</code>, <code class="bg-[#F5F1EB] px-1 rounded">{DIA}</code>, <code class="bg-[#F5F1EB] px-1 rounded">{HORA}</code>, <code class="bg-[#F5F1EB] px-1 rounded">{SERVICIO}</code>, <code class="bg-[#F5F1EB] px-1 rounded">{MOTIVO}</code>)</label>
+                <textarea id="cfg-reject-wa-template" rows="5" class="w-full rounded-xl border border-[#E3D9CE] p-3 text-xs leading-relaxed"></textarea>
+              </div>
+
               <div class="flex items-center gap-4 pt-1">
                 <div class="w-24 h-24 rounded-xl border border-[#E3D9CE] bg-[#FAF8F5] overflow-hidden flex items-center justify-center shrink-0">
                   <img id="admin-qr-preview" src="" alt="QR Yape" class="w-full h-full object-contain" />
@@ -1658,6 +1663,57 @@
     </div>
   </div>
 
+  <!-- ================= MODAL: LIGHTBOX IMAGEN ADMIN (VOUCHER / DISEÑO) ================= -->
+  <div id="modal-admin-img-lightbox" class="hidden fixed inset-0 z-[70] modal-backdrop flex items-center justify-center p-4">
+    <div class="relative max-w-3xl w-full flex flex-col items-center gap-3">
+      <div class="w-full flex items-center justify-between text-white text-xs px-1">
+        <span id="admin-lightbox-title" class="font-medium">Vista ampliada</span>
+        <div class="flex items-center gap-2">
+          <a id="admin-lightbox-download" href="#" download="imagen_didi.jpg" target="_blank" rel="noopener" class="px-3 py-1.5 rounded-full bg-white/15 hover:bg-white/25 text-white border border-white/30">Abrir / Descargar</a>
+          <button id="btn-close-admin-lightbox" type="button" class="w-8 h-8 rounded-full bg-white text-[#4A382B] font-bold flex items-center justify-center">✕</button>
+        </div>
+      </div>
+      <img id="admin-lightbox-img" src="" alt="Imagen ampliada" class="max-w-full max-h-[82vh] object-contain rounded-2xl shadow-2xl bg-white" />
+    </div>
+  </div>
+
+  <!-- ================= MODAL: RECHAZAR CITA CON MOTIVO + WHATSAPP ================= -->
+  <div id="modal-reject-appointment" class="hidden fixed inset-0 z-[65] modal-backdrop flex items-center justify-center p-4">
+    <div class="card-editorial w-full max-w-md p-6 relative space-y-4">
+      <button id="btn-close-reject-modal" type="button" class="absolute right-4 top-4 text-[#7C6A5C] hover:text-[#4A382B]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div>
+        <div class="text-[10px] uppercase tracking-[0.2em] text-[#A14040] font-semibold">Rechazar / Cancelar Cita</div>
+        <h3 class="font-editorial text-2xl font-semibold text-[#4A382B]">Indica el motivo del rechazo</h3>
+        <p id="reject-modal-client-info" class="text-xs text-[#7C6A5C] mt-0.5"></p>
+      </div>
+
+      <div class="space-y-2">
+        <div class="text-[11px] text-[#7C6A5C]">Motivos rápidos:</div>
+        <div class="flex flex-wrap gap-1.5">
+          <button type="button" data-quick-reason="Comprobante de pago no válido o incompleto" class="quick-reason-btn text-[11px] px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E3D9CE] hover:border-[#4A382B]">Comprobante no válido</button>
+          <button type="button" data-quick-reason="Horario no disponible por ajuste de agenda" class="quick-reason-btn text-[11px] px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E3D9CE] hover:border-[#4A382B]">Horario no disponible</button>
+          <button type="button" data-quick-reason="El diseño solicitado requiere una duración distinta" class="quick-reason-btn text-[11px] px-2.5 py-1 rounded-full bg-[#FAF8F5] border border-[#E3D9CE] hover:border-[#4A382B]">Diseño requiere más tiempo</button>
+        </div>
+      </div>
+
+      <div class="text-xs">
+        <label for="reject-reason-input" class="block text-[#4A382B] font-medium mb-1">Motivo (se insertará en el mensaje de WhatsApp)</label>
+        <textarea id="reject-reason-input" rows="3" placeholder="Escribe el motivo del rechazo o cancelación..." class="w-full rounded-xl border border-[#E3D9CE] p-3 text-xs focus:outline-none focus:border-[#4A382B]"></textarea>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-1">
+        <button id="btn-cancel-reject-modal" type="button" class="btn-outline px-3.5 py-2 rounded-xl text-xs font-medium">Volver</button>
+        <button id="btn-confirm-reject-only" type="button" class="px-3.5 py-2 rounded-xl text-xs font-medium text-[#A14040] border border-[#E8CACA] bg-[#FDF5F5] hover:bg-[#F9E8E8]">Solo rechazar</button>
+        <button id="btn-confirm-reject-wa" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-[#A14040] text-white hover:bg-[#873232] inline-flex items-center gap-1.5">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          <span>Rechazar y enviar WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= MODAL: LOGIN ADMIN (DOBLE CLIC EN LOGO) ================= -->
   <div id="modal-admin-login" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card-editorial w-full max-w-sm p-6 relative">
@@ -1812,14 +1868,24 @@
         <div class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E3D9CE] space-y-2">
           <div class="text-xs font-semibold text-[#4A382B]">Comprobante de pago (Voucher)</div>
           <div id="admin-appt-ocr-badge" class="text-[11px]"></div>
-          <img id="admin-appt-voucher-img" src="" alt="Voucher" class="w-full max-h-56 object-contain rounded-lg border border-[#E3D9CE] bg-white" />
+          <button id="btn-zoom-admin-voucher" type="button" class="relative group w-full block rounded-lg overflow-hidden border border-[#E3D9CE] bg-white focus:outline-none" title="Clic para ampliar comprobante">
+            <img id="admin-appt-voucher-img" src="" alt="Voucher" class="w-full max-h-56 object-contain block" />
+            <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-full bg-[#4A382B]/85 text-white text-[10px] font-medium inline-flex items-center gap-1 opacity-90 group-hover:opacity-100">
+              <i data-lucide="zoom-in" class="w-3 h-3"></i> Ampliar
+            </span>
+          </button>
           <div id="admin-appt-ocr-raw" class="text-[10px] text-[#7C6A5C] bg-white p-2 rounded border border-[#EFE8DF] max-h-20 overflow-y-auto"></div>
         </div>
 
         <div class="space-y-3">
           <div id="admin-appt-design-box" class="p-3.5 rounded-xl bg-[#FAF8F5] border border-[#E3D9CE] space-y-2">
             <div class="text-xs font-semibold text-[#4A382B]">Foto de diseño deseado</div>
-            <img id="admin-appt-design-img" src="" alt="Diseño" class="hidden w-full max-h-40 object-contain rounded-lg border border-[#E3D9CE] bg-white" />
+            <button id="btn-zoom-admin-design" type="button" class="hidden relative group w-full block rounded-lg overflow-hidden border border-[#E3D9CE] bg-white focus:outline-none" title="Clic para ampliar diseño">
+              <img id="admin-appt-design-img" src="" alt="Diseño" class="w-full max-h-40 object-contain block" />
+              <span class="absolute bottom-2 right-2 px-2.5 py-1 rounded-full bg-[#4A382B]/85 text-white text-[10px] font-medium inline-flex items-center gap-1 opacity-90 group-hover:opacity-100">
+                <i data-lucide="zoom-in" class="w-3 h-3"></i> Ampliar
+              </span>
+            </button>
             <div id="admin-appt-no-design" class="text-[11px] text-[#7C6A5C] italic">La clienta no subió foto de referencia.</div>
           </div>
 
@@ -1861,6 +1927,7 @@
       </div>
 
       <div class="mt-5 flex flex-wrap justify-end gap-2">
+        <button id="btn-admin-delete-appt" type="button" class="px-3 py-2 rounded-xl text-xs font-medium text-[#7C6A5C] border border-[#E3D9CE] bg-white hover:bg-[#FDF0F0] hover:text-[#A14040]">Eliminar registro</button>
         <button id="btn-admin-reject-appt" type="button" class="px-4 py-2 rounded-xl text-xs font-medium text-[#A14040] border border-[#E8CACA] bg-[#FDF5F5] hover:bg-[#F9E8E8]">Rechazar y liberar</button>
         <button id="btn-admin-copy-wa-appt" type="button" class="btn-outline px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5">
           <i data-lucide="copy" class="w-3.5 h-3.5"></i>
@@ -2006,6 +2073,13 @@ Av Benavides 2979, oficinas boutique Miraflores, oficina 302. Recuerda traer doc
 ¡Te esperamos!
 Didi Studio`;
 
+      const DEFAULT_REJECT_WA_TEMPLATE = `Hola {CLIENTA}, lamentamos informarte que tu solicitud de cita para el {DIA} a las {HORA} ({SERVICIO}) ha sido cancelada/rechazada.
+
+Motivo: {MOTIVO}
+
+Escríbenos por este medio para ayudarte a coordinar una nueva opción.
+Didi Studio`;
+
       const ALL_CONFIGURABLE_SLOTS = [];
       for (let m = 8 * 60; m <= 20 * 60 + 30; m += 30) {
         ALL_CONFIGURABLE_SLOTS.push(`${String(Math.floor(m / 60)).padStart(2, '0')}:${String(m % 60).padStart(2, '0')}`);
@@ -2098,6 +2172,7 @@ Didi Studio`;
           defaultDeposit: 35,
           confirmWhatsappTemplate: DEFAULT_CONFIRM_WA_TEMPLATE,
           rescheduleWhatsappTemplate: DEFAULT_RESCHEDULE_WA_TEMPLATE,
+          rejectWhatsappTemplate: DEFAULT_REJECT_WA_TEMPLATE,
           standardSlots: DEFAULT_STANDARD_SLOTS,
           customDateSlots: {},
           enableNewClientPromo: true,
@@ -2189,6 +2264,7 @@ Didi Studio`;
       let editingServiceId = null;
       let renamingCategoryName = null;
       let pendingDeleteServiceId = null;
+      let pendingRejectApptId = null;
       let adminApptSearch = '';
       let adminApptView = 'list'; // 'list' | 'calendar'
       let adminCalYear = new Date().getFullYear();
@@ -2338,6 +2414,7 @@ Didi Studio`;
       }
 
       let isSyncInFlight = false;
+      let isBookingSubmitting = false;
 
       function getRecordTs(rec) {
         const raw = (rec && (rec.updatedAt || rec.confirmedAt || rec.createdAt)) || 0;
@@ -2439,12 +2516,26 @@ Didi Studio`;
             try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {
               try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildLightweightLocalCopy(state))); } catch (e2) {}
             }
+            // Preservar lo que la clienta ya escribió en Paso 3 antes de actualizar UI desde la nube
+            const savedFieldVals = {};
+            document.querySelectorAll('.client-field-input').forEach(el => { savedFieldVals[el.id] = el.value; });
+            const savedFreqNotes = document.getElementById('step3-freq-notes') ? document.getElementById('step3-freq-notes').value : '';
+            const paymentOpen = !document.getElementById('modal-payment').classList.contains('hidden');
+
             renderBrandHeaders();
             renderHeroMedia(false);
             renderCategoryTabs();
             renderServicesGrid();
-            renderStep2Availability();
-            renderClientForm();
+            if (!paymentOpen && !isBookingSubmitting) {
+              renderStep2Availability();
+              renderClientForm();
+              Object.entries(savedFieldVals).forEach(([fid, fval]) => {
+                const el = document.getElementById(fid);
+                if (el && fval) el.value = fval;
+              });
+              const fnEl = document.getElementById('step3-freq-notes');
+              if (fnEl && savedFreqNotes) fnEl.value = savedFreqNotes;
+            }
             renderStep3State();
             renderSummary();
             updateLastSavedBadges();
@@ -2630,6 +2721,51 @@ Didi Studio`;
         window.open(url, '_blank', 'noopener');
       }
 
+      function buildRejectWhatsappMessage(appt, reasonOverride) {
+        const tpl = state.config.rejectWhatsappTemplate || DEFAULT_REJECT_WA_TEMPLATE;
+        const dia = formatLongDateEs(appt.date);
+        const hora = formatTime12(appt.startTime);
+        const servicio = (appt.services || []).map(s => s.name + (s.qty > 1 ? ' ×' + s.qty : '')).join(', ');
+        const clienta = (appt.clientData && (appt.clientData.fullName || Object.values(appt.clientData)[0])) || '';
+        const motivo = (reasonOverride !== undefined ? reasonOverride : (appt.rejectReason || '')).trim() || 'Ajuste de disponibilidad en agenda';
+        return tpl
+          .replace(/\{DIA\}/g, dia)
+          .replace(/\{HORA\}/g, hora)
+          .replace(/\{SERVICIO\}/g, servicio)
+          .replace(/\{CLIENTA\}/g, clienta)
+          .replace(/\{MOTIVO\}/g, motivo);
+      }
+
+      function openRejectWhatsapp(appt, reasonOverride) {
+        const phone = formatPeruPhone(appt.clientData && appt.clientData.phone);
+        if (!phone) {
+          showToast('Esta cita no tiene un número de WhatsApp registrado.', 'warn');
+          return;
+        }
+        const text = buildRejectWhatsappMessage(appt, reasonOverride);
+        const url = `https://api.whatsapp.com/send?phone=${phone}&text=${encodeURIComponent(text)}`;
+        window.open(url, '_blank', 'noopener');
+      }
+
+      function openAdminImageLightbox(src, title) {
+        if (!src) return;
+        document.getElementById('admin-lightbox-title').textContent = title || 'Vista ampliada';
+        document.getElementById('admin-lightbox-img').src = src;
+        document.getElementById('admin-lightbox-download').href = src;
+        document.getElementById('modal-admin-img-lightbox').classList.remove('hidden');
+      }
+
+      function openRejectModal(apptId) {
+        const appt = state.appointments.find(a => a.id === apptId);
+        if (!appt) return;
+        pendingRejectApptId = apptId;
+        const cName = (appt.clientData && appt.clientData.fullName) || 'Clienta';
+        document.getElementById('reject-modal-client-info').textContent = `${appt.code} · ${cName} (${formatLongDateEs(appt.date)} · ${formatTime12(appt.startTime)})`;
+        document.getElementById('reject-reason-input').value = appt.rejectReason || '';
+        document.getElementById('modal-reject-appointment').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
       // ================= UTILIDADES ================= 
       function timeToMin(hhmm) {
         const [h, m] = (hhmm || '00:00').split(':').map(Number);
@@ -2641,7 +2777,11 @@ Didi Studio`;
         return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
       }
       function formatTime12(hhmm) {
-        const [h, m] = hhmm.split(':').map(Number);
+        if (!hhmm || !String(hhmm).includes(':')) return 'Por definir';
+        const parts = String(hhmm).split(':');
+        const h = Number(parts[0]);
+        const m = Number(parts[1]);
+        if (isNaN(h) || isNaN(m)) return 'Por definir';
         const suffix = h >= 12 ? 'p. m.' : 'a. m.';
         const h12 = h % 12 === 0 ? 12 : h % 12;
         return `${h12}:${String(m).padStart(2, '0')} ${suffix}`;
@@ -2849,14 +2989,14 @@ Didi Studio`;
         imgEl.classList.remove('hidden');
         vidEl.poster = posterToUse;
 
-        // Si ya está cargado el mismo video HTTPS y reproduciéndose, no recargar ni parpadear
-        if (!isPreview && srcUrl.startsWith('https://') && vidEl.getAttribute('data-loaded-src') === srcUrl && vidEl.readyState >= 2) {
-          if (!vidEl.paused) {
+        // Si ya es el mismo video HTTPS (esté cargando o reproduciéndose), NO volver a llamar .load() ni interrumpir el arranque
+        if (!isPreview && srcUrl.startsWith('https://') && vidEl.getAttribute('data-loaded-src') === srcUrl) {
+          if (vidEl.paused && vidEl.readyState >= 2) {
             vidEl.classList.remove('hidden');
-            vidEl.style.opacity = '1';
-          } else {
             const rp = vidEl.play();
-            if (rp && rp.catch) rp.catch(() => { vidEl.classList.add('hidden'); });
+            if (rp && rp.catch) rp.catch((err) => {
+              if (err && err.name === 'NotAllowedError') vidEl.classList.add('hidden');
+            });
           }
           return;
         }
@@ -2870,31 +3010,29 @@ Didi Studio`;
         vidEl.setAttribute('playsinline', '');
         vidEl.setAttribute('webkit-playsinline', '');
 
-        // CRÍTICO para iPhone en Modo Ahorro de Batería: mantener el <video> oculto (display:none)
-        // hasta que onplaying confirme que arrancó. Así iOS jamás dibuja el botón gris de Play.
-        if (!isPreview) {
-          vidEl.classList.add('hidden');
-          vidEl.style.opacity = '0';
-        } else {
-          vidEl.classList.remove('hidden');
-          vidEl.style.opacity = '1';
-        }
+        // CRÍTICO para iOS Safari: el <video> DEBE permanecer visible en el DOM (sin display:none)
+        // con opacity:0 mientras arranca para que Safari permita autoplay inmediato al recargar.
+        // Solo si iOS rechaza con NotAllowedError (Modo Ahorro de Batería), se oculta para evitar el botón gris de Play.
+        vidEl.classList.remove('hidden');
+        vidEl.style.opacity = isPreview ? '1' : '0';
 
         let unlockAttached = false;
         function tryAutoplay() {
           const p = vidEl.play();
           if (p && p.catch) {
-            p.catch(() => {
-              if (!isPreview) {
+            p.catch((err) => {
+              if (!isPreview && err && err.name === 'NotAllowedError') {
                 vidEl.classList.add('hidden');
                 vidEl.style.opacity = '0';
                 if (!unlockAttached) {
                   unlockAttached = true;
                   const unlock = () => {
+                    vidEl.classList.remove('hidden');
                     vidEl.play().then(() => {
-                      vidEl.classList.remove('hidden');
                       vidEl.style.opacity = '1';
-                    }).catch(() => {});
+                    }).catch(() => {
+                      vidEl.classList.add('hidden');
+                    });
                   };
                   document.addEventListener('touchstart', unlock, { once: true, passive: true });
                   document.addEventListener('click', unlock, { once: true });
@@ -2921,13 +3059,7 @@ Didi Studio`;
           vidEl.classList.remove('hidden');
           requestAnimationFrame(() => { vidEl.style.opacity = '1'; });
         };
-        vidEl.onpause = () => {
-          // Si iOS pausa el video en modo ahorro, ocultarlo sobre el fotograma para evitar el ícono Play
-          if (!isPreview && !vidEl.ended && vidEl.currentTime < 0.2) {
-            vidEl.classList.add('hidden');
-            vidEl.style.opacity = '0';
-          }
-        };
+        vidEl.onpause = null;
         vidEl.onloadeddata = () => {
           if (!isPreview && !isMob && !state.config.heroPosterDataUrl) {
             captureVideoFirstFrame(vidEl, imgEl);
@@ -3835,7 +3967,7 @@ Didi Studio`;
       async function runVoucherOCR(dataUrl, expectedDeposit) {
         const titleEl = document.getElementById('ocr-status-title');
         const detailEl = document.getElementById('ocr-status-detail');
-        document.getElementById('btn-submit-booking').disabled = false;
+        if (!isBookingSubmitting) document.getElementById('btn-submit-booking').disabled = false;
 
         titleEl.innerHTML = '<span class="text-[#8E7866]">Analizando comprobante con lector OCR...</span>';
         detailEl.textContent = 'Validando nombre, número y monto...';
@@ -3875,23 +4007,36 @@ Didi Studio`;
       }
 
       async function submitBooking(isVipDirect = false) {
+        if (isBookingSubmitting) return;
         const metrics = getSelectionMetrics();
         const formRes = getClientFormValues();
-        const isVip = Boolean(isVipDirect || metrics.isVipClient);
-        if ((!isVip && !voucherDataUrl) || !formRes.valid || metrics.items.length === 0 || !selectedDate || !selectedTime) return;
+        const isVip = Boolean(isVipDirect === true || metrics.isVipClient);
+        // Capturar fecha y hora seleccionadas ANTES de cualquier await para evitar race conditions
+        const bookingDate = selectedDate;
+        const bookingTime = selectedTime;
+        if ((!isVip && !voucherDataUrl) || !formRes.valid || metrics.items.length === 0 || !bookingDate || !bookingTime) {
+          showToast('Verifica que hayas elegido servicio, día, horario y tus datos completos.', 'warn');
+          return;
+        }
 
+        isBookingSubmitting = true;
         const submitBtn = document.getElementById('btn-submit-booking');
         const mainReserveBtn = document.getElementById('btn-open-payment-popup');
-        if (submitBtn) submitBtn.disabled = true;
+        const origSubmitHtml = submitBtn ? submitBtn.innerHTML : '';
+        if (submitBtn) {
+          submitBtn.disabled = true;
+          submitBtn.textContent = 'Registrando cita...';
+        }
         if (mainReserveBtn) mainReserveBtn.disabled = true;
 
+        try {
         // 1. Traer últimas citas de Supabase para validar disponibilidad real en vivo
         const latestRemote = await fetchRemoteStateRaw();
         if (latestRemote && Array.isArray(latestRemote.appointments)) {
           state.appointments = mergeByIdKeepLatest(state.appointments, latestRemote.appointments);
         }
 
-        if (!isSlotRangeAvailable(selectedDate, timeToMin(selectedTime), metrics.totalDuration)) {
+        if (!isSlotRangeAvailable(bookingDate, timeToMin(bookingTime), metrics.totalDuration)) {
           showToast('Ese horario acaba de ser ocupado. Por favor elige otro.', 'err');
           document.getElementById('modal-payment').classList.add('hidden');
           renderSlots();
@@ -3931,8 +4076,8 @@ Didi Studio`;
           autoConfirmAt,
           status: 'pending',
           isVip,
-          date: selectedDate,
-          startTime: selectedTime,
+          date: bookingDate,
+          startTime: bookingTime,
           durationMin: metrics.totalDuration,
           services: metrics.items.map(i => ({ id: i.id, name: i.name, price: i.price, qty: i.qty, duration: i.duration })),
           subtotalAmount: metrics.subtotal,
@@ -3998,6 +4143,14 @@ Didi Studio`;
         renderServicesGrid();
         renderStep2Availability();
         renderSummary();
+        } finally {
+          isBookingSubmitting = false;
+          if (submitBtn) {
+            submitBtn.innerHTML = origSubmitHtml;
+            submitBtn.disabled = false;
+          }
+          renderSummary();
+        }
       }
 
       // ================= MODAL CATÁLOGO PDF EXACTO =================
@@ -4102,12 +4255,13 @@ Didi Studio`;
                   ${statusBadge} ${vipBadge} ${ocrBadge} ${designBadge} ${reschedBadge} ${countdown}
                 </div>
                 <div class="text-xs text-[#4A382B]">
-                  <strong>${formatLongDateEs(a.date)}</strong> · ${formatTime12(a.startTime)} – ${formatTime12(minToTime(timeToMin(a.startTime) + Number(a.durationMin)))} (${a.durationMin} min)
+                  <strong>${formatLongDateEs(a.date)}</strong> · ${a.startTime ? `${formatTime12(a.startTime)} – ${formatTime12(minToTime(timeToMin(a.startTime) + Number(a.durationMin)))}` : 'Hora por definir'} (${a.durationMin} min)
                 </div>
                 <div class="text-xs text-[#7C6A5C]">
                   ${a.services.map(s => s.name + (s.qty > 1 ? ' ×' + s.qty : '')).join(' + ')} · Abono: <strong>S/ ${Number(a.depositAmount).toFixed(2)}</strong> · Total: S/ ${Number(a.totalAmount).toFixed(2)}
                 </div>
                 ${a.adminNote ? `<div class="text-[11px] text-[#8E5B3A]">Nota: ${a.adminNote}</div>` : ''}
+                ${a.status === 'rejected' && a.rejectReason ? `<div class="text-[11px] text-[#A14040]">Motivo rechazo: ${a.rejectReason}</div>` : ''}
               </div>
               <div class="flex flex-wrap items-center gap-2 shrink-0">
                 <button type="button" data-open-appt="${a.id}" class="btn-outline px-3 py-1.5 rounded-lg text-xs font-medium">Ver / Reprogramar</button>
@@ -4121,6 +4275,11 @@ Didi Studio`;
                   </button>
                   <button type="button" data-copy-wa-confirm="${a.id}" class="btn-outline px-2.5 py-1.5 rounded-lg text-xs font-medium" title="Copiar mensaje de confirmación">Copiar msg</button>
                 ` : ''}
+                ${a.status === 'rejected' ? `
+                  <button type="button" data-wa-reject="${a.id}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#A14040] text-white hover:bg-[#873232] inline-flex items-center gap-1">
+                    <span>WhatsApp Rechazo</span>
+                  </button>
+                ` : ''}
               </div>
             </div>
           `;
@@ -4128,7 +4287,11 @@ Didi Studio`;
 
         container.querySelectorAll('[data-open-appt]').forEach(btn => btn.addEventListener('click', () => openAdminAppointmentModal(btn.getAttribute('data-open-appt'))));
         container.querySelectorAll('[data-quick-confirm]').forEach(btn => btn.addEventListener('click', () => updateAppointmentStatus(btn.getAttribute('data-quick-confirm'), 'confirmed')));
-        container.querySelectorAll('[data-quick-reject]').forEach(btn => btn.addEventListener('click', () => updateAppointmentStatus(btn.getAttribute('data-quick-reject'), 'rejected')));
+        container.querySelectorAll('[data-quick-reject]').forEach(btn => btn.addEventListener('click', () => openRejectModal(btn.getAttribute('data-quick-reject'))));
+        container.querySelectorAll('[data-wa-reject]').forEach(btn => btn.addEventListener('click', () => {
+          const appt = state.appointments.find(x => x.id === btn.getAttribute('data-wa-reject'));
+          if (appt) openRejectWhatsapp(appt);
+        }));
         container.querySelectorAll('[data-wa-confirm]').forEach(btn => btn.addEventListener('click', () => {
           const appt = state.appointments.find(x => x.id === btn.getAttribute('data-wa-confirm'));
           if (appt) openConfirmWhatsapp(appt);
@@ -4277,14 +4440,17 @@ Didi Studio`;
           : `<span class="text-[#A14040] font-medium">⚠ Revisar voucher · ${appt.ocr ? appt.ocr.summary : ''}</span>`;
         document.getElementById('admin-appt-ocr-raw').textContent = (appt.ocr && appt.ocr.rawText) ? `Texto detectado: ${appt.ocr.rawText}` : 'Sin texto OCR legible.';
 
+        const voucherBtn = document.getElementById('btn-zoom-admin-voucher');
+        if (voucherBtn) voucherBtn.classList.toggle('hidden', !appt.voucherPhoto);
+        const designBtn = document.getElementById('btn-zoom-admin-design');
         const designImg = document.getElementById('admin-appt-design-img');
         const noDesign = document.getElementById('admin-appt-no-design');
         if (appt.designPhoto) {
           designImg.src = appt.designPhoto;
-          designImg.classList.remove('hidden');
+          if (designBtn) designBtn.classList.remove('hidden');
           noDesign.classList.add('hidden');
         } else {
-          designImg.classList.add('hidden');
+          if (designBtn) designBtn.classList.add('hidden');
           noDesign.classList.remove('hidden');
         }
 
@@ -4960,6 +5126,7 @@ Didi Studio`;
         document.getElementById('cfg-popup-text').value = state.config.popupText || '';
         document.getElementById('cfg-confirm-wa-template').value = state.config.confirmWhatsappTemplate || DEFAULT_CONFIRM_WA_TEMPLATE;
         document.getElementById('cfg-reschedule-wa-template').value = state.config.rescheduleWhatsappTemplate || DEFAULT_RESCHEDULE_WA_TEMPLATE;
+        document.getElementById('cfg-reject-wa-template').value = state.config.rejectWhatsappTemplate || DEFAULT_REJECT_WA_TEMPLATE;
         document.getElementById('admin-qr-preview').src = state.config.qrDataUrl || DEFAULT_QR_SVG;
 
         const fList = document.getElementById('admin-form-fields-list');
@@ -5496,7 +5663,7 @@ Didi Studio`;
           reader.readAsDataURL(file);
         });
 
-        document.getElementById('btn-submit-booking').addEventListener('click', submitBooking);
+        document.getElementById('btn-submit-booking').addEventListener('click', () => submitBooking(false));
         document.getElementById('btn-close-success').addEventListener('click', () => document.getElementById('modal-booking-success').classList.add('hidden'));
 
         // Admin nav & toggle
@@ -5667,8 +5834,78 @@ Didi Studio`;
           document.getElementById(id).addEventListener('input', checkEditAppointmentConflict);
         });
         document.getElementById('btn-admin-reject-appt').addEventListener('click', () => {
-          updateAppointmentStatus(editingAppointmentId, 'rejected');
+          openRejectModal(editingAppointmentId);
+        });
+
+        // Zoom en 1 clic sobre Voucher y Foto de diseño en Admin
+        document.getElementById('btn-zoom-admin-voucher').addEventListener('click', () => {
+          const src = document.getElementById('admin-appt-voucher-img').src;
+          if (src) openAdminImageLightbox(src, 'Comprobante de pago (Voucher)');
+        });
+        document.getElementById('btn-zoom-admin-design').addEventListener('click', () => {
+          const src = document.getElementById('admin-appt-design-img').src;
+          if (src) openAdminImageLightbox(src, 'Imagen de referencia / diseño');
+        });
+        document.getElementById('btn-close-admin-lightbox').addEventListener('click', () => {
+          document.getElementById('modal-admin-img-lightbox').classList.add('hidden');
+        });
+        document.getElementById('modal-admin-img-lightbox').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-admin-img-lightbox') document.getElementById('modal-admin-img-lightbox').classList.add('hidden');
+        });
+
+        // Modal de rechazo con motivo + envío WhatsApp
+        function closeRejectModal() {
+          pendingRejectApptId = null;
+          document.getElementById('modal-reject-appointment').classList.add('hidden');
+        }
+        document.getElementById('btn-close-reject-modal').addEventListener('click', closeRejectModal);
+        document.getElementById('btn-cancel-reject-modal').addEventListener('click', closeRejectModal);
+        document.querySelectorAll('.quick-reason-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            document.getElementById('reject-reason-input').value = btn.getAttribute('data-quick-reason');
+          });
+        });
+
+        function executeRejectAppointment(alsoSendWa) {
+          const appt = state.appointments.find(a => a.id === pendingRejectApptId);
+          if (!appt) { closeRejectModal(); return; }
+          const reason = document.getElementById('reject-reason-input').value.trim();
+          appt.status = 'rejected';
+          appt.rejectReason = reason;
+          appt.updatedAt = new Date().toISOString();
+          saveStateImmediately('appt_rejected');
+          closeRejectModal();
           document.getElementById('modal-admin-appointment').classList.add('hidden');
+          renderAdminAppointments();
+          renderSlots();
+          showToast('Cita rechazada y horario liberado');
+          if (alsoSendWa) openRejectWhatsapp(appt, reason);
+        }
+        document.getElementById('btn-confirm-reject-only').addEventListener('click', () => executeRejectAppointment(false));
+        document.getElementById('btn-confirm-reject-wa').addEventListener('click', () => executeRejectAppointment(true));
+        document.getElementById('btn-admin-delete-appt').addEventListener('click', async () => {
+          const idx = state.appointments.findIndex(a => a.id === editingAppointmentId);
+          if (idx === -1) return;
+          state.appointments.splice(idx, 1);
+          document.getElementById('modal-admin-appointment').classList.add('hidden');
+          // Push deletion directly without re-merging the deleted ID back from remote
+          state.lastSavedAt = new Date().toISOString();
+          MediaDB.set('full_state_backup', state);
+          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildLightweightLocalCopy(state))); } catch (e) {}
+          const url = (state.config.supabaseUrl || '').trim().replace(/\/$/, '');
+          const key = (state.config.supabaseKey || '').trim();
+          if (url && key && url.startsWith('https://')) {
+            try {
+              await fetch(`${url}/rest/v1/didi_studio_state`, {
+                method: 'POST',
+                headers: buildSupabaseHeaders(key, { 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
+                body: JSON.stringify({ id: 'main', payload: state, updated_at: state.lastSavedAt, last_action: 'delete_appointment' })
+              });
+            } catch (e) {}
+          }
+          renderAdminAppointments();
+          renderSlots();
+          showToast('Registro de cita eliminado');
         });
 
         // Admin Services & Excel
@@ -6078,6 +6315,7 @@ Didi Studio`;
           state.config.popupText = document.getElementById('cfg-popup-text').value;
           state.config.confirmWhatsappTemplate = document.getElementById('cfg-confirm-wa-template').value;
           state.config.rescheduleWhatsappTemplate = document.getElementById('cfg-reschedule-wa-template').value;
+          state.config.rejectWhatsappTemplate = document.getElementById('cfg-reject-wa-template').value;
           saveStateImmediately('save_payments');
           showToast('Datos de pago y pop-up guardados');
         });
