@@ -2795,6 +2795,10 @@ Didi Studio`;
       function openConfirmDeleteApptModal(apptId) {
         const appt = state.appointments.find(a => a.id === apptId);
         if (!appt) return;
+        if (appt.status !== 'rejected') {
+          showToast('Primero debes rechazar/cancelar la cita antes de eliminarla.', 'warn');
+          return;
+        }
         pendingDeleteApptId = apptId;
         const cName = (appt.clientData && appt.clientData.fullName) || 'Clienta';
         document.getElementById('confirm-del-appt-desc').textContent = `Vas a eliminar definitivamente la cita ${appt.code} de ${cName} (${formatLongDateEs(appt.date)} · ${formatTime12(appt.startTime)}). Esta acción no se puede deshacer y se eliminará también en la nube.`;
@@ -4315,10 +4319,10 @@ Didi Studio`;
                   <button type="button" data-wa-reject="${a.id}" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-[#A14040] text-white hover:bg-[#873232] inline-flex items-center gap-1">
                     <span>WhatsApp Rechazo</span>
                   </button>
+                  <button type="button" data-del-appt="${a.id}" class="p-1.5 rounded-lg text-[#9A8A7D] hover:text-[#A14040] hover:bg-[#FDF0F0] transition" title="Eliminar cita rechazada">
+                    <i data-lucide="trash-2" class="w-4 h-4"></i>
+                  </button>
                 ` : ''}
-                <button type="button" data-del-appt="${a.id}" class="p-1.5 rounded-lg text-[#9A8A7D] hover:text-[#A14040] hover:bg-[#FDF0F0] transition" title="Eliminar cita">
-                  <i data-lucide="trash-2" class="w-4 h-4"></i>
-                </button>
               </div>
             </div>
           `;
@@ -4501,6 +4505,8 @@ Didi Studio`;
         document.getElementById('edit-appt-duration').value = appt.durationMin;
         document.getElementById('edit-appt-total').value = appt.totalAmount;
         document.getElementById('edit-appt-note').value = appt.adminNote || '';
+        const delModalBtn = document.getElementById('btn-admin-delete-appt');
+        if (delModalBtn) delModalBtn.classList.toggle('hidden', appt.status !== 'rejected');
         document.getElementById('edit-appt-force-mode').checked = false;
         refreshEditApptAvailableSlots(appt.startTime);
         checkEditAppointmentConflict();
