@@ -1714,6 +1714,24 @@
     </div>
   </div>
 
+  <!-- ================= MODAL: CONFIRMAR ELIMINACIÓN DE CITA ================= -->
+  <div id="modal-confirm-delete-appt" class="hidden fixed inset-0 z-[75] modal-backdrop flex items-center justify-center p-4">
+    <div class="card-editorial w-full max-w-sm p-6 relative space-y-4">
+      <button id="btn-cancel-del-appt-x" type="button" class="absolute right-4 top-4 text-[#7C6A5C] hover:text-[#4A382B]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="space-y-1.5">
+        <div class="text-[10px] uppercase tracking-[0.2em] text-[#A14040] font-semibold">Confirmar eliminación</div>
+        <h3 class="font-editorial text-2xl font-semibold text-[#4A382B]">¿Eliminar esta cita?</h3>
+        <p id="confirm-del-appt-desc" class="text-xs text-[#7C6A5C] leading-relaxed"></p>
+      </div>
+      <div class="flex justify-end gap-2 pt-1">
+        <button id="btn-cancel-del-appt" type="button" class="btn-outline px-4 py-2 rounded-xl text-xs font-medium">Cancelar</button>
+        <button id="btn-confirm-del-appt" type="button" class="px-4 py-2 rounded-xl text-xs font-medium bg-[#A14040] text-white hover:bg-[#873232]">Sí, eliminar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- ================= MODAL: LOGIN ADMIN (DOBLE CLIC EN LOGO) ================= -->
   <div id="modal-admin-login" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4">
     <div class="card-editorial w-full max-w-sm p-6 relative">
@@ -2239,6 +2257,7 @@ Didi Studio`;
         clients: [],
         blocks: [],
         appointments: [],
+        deletedAppointmentIds: [],
         makeLogs: [],
         lastSavedAt: null
       };
@@ -2265,6 +2284,7 @@ Didi Studio`;
       let renamingCategoryName = null;
       let pendingDeleteServiceId = null;
       let pendingRejectApptId = null;
+      let pendingDeleteApptId = null;
       let adminApptSearch = '';
       let adminApptView = 'list'; // 'list' | 'calendar'
       let adminCalYear = new Date().getFullYear();
@@ -2314,7 +2334,8 @@ Didi Studio`;
                 customDateSlots: { ...((parsed.config && parsed.config.customDateSlots) || {}) }
               },
               clients: Array.isArray(parsed.clients) ? parsed.clients : [],
-              deletedServices: Array.isArray(parsed.deletedServices) ? parsed.deletedServices : []
+              deletedServices: Array.isArray(parsed.deletedServices) ? parsed.deletedServices : [],
+              deletedAppointmentIds: Array.isArray(parsed.deletedAppointmentIds) ? parsed.deletedAppointmentIds : []
             };
           }
         } catch (e) {}
@@ -2476,7 +2497,9 @@ Didi Studio`;
         const keepUrl = state.config.supabaseUrl;
         const keepKey = state.config.supabaseKey;
         const baseCfg = preferLocalConfig ? state.config : (remote.config || {});
-        const mergedAppts = mergeByIdKeepLatest(state.appointments, remote.appointments);
+        const mergedDeletedIds = Array.from(new Set([...(state.deletedAppointmentIds || []), ...(remote.deletedAppointmentIds || [])])).slice(-300);
+        const delSet = new Set(mergedDeletedIds);
+        const mergedAppts = mergeByIdKeepLatest(state.appointments, remote.appointments).filter(a => !delSet.has(a.id));
         const mergedClients = mergeClientsList(state.clients, remote.clients);
 
         state = {
@@ -2495,6 +2518,7 @@ Didi Studio`;
           services: preferLocalConfig ? state.services : (Array.isArray(remote.services) && remote.services.length ? remote.services : state.services),
           blocks: preferLocalConfig ? state.blocks : (Array.isArray(remote.blocks) ? remote.blocks : state.blocks),
           appointments: mergedAppts,
+          deletedAppointmentIds: mergedDeletedIds,
           clients: mergedClients,
           deletedServices: preferLocalConfig ? (state.deletedServices || []) : (Array.isArray(remote.deletedServices) ? remote.deletedServices : []),
           makeLogs: mergeByIdKeepLatest(state.makeLogs || [], remote.makeLogs || []).slice(0, 40),
@@ -2582,7 +2606,9 @@ Didi Studio`;
           // Antes de subir, fusionar citas y clientas existentes en la nube para jamás pisar reservas hechas desde otro dispositivo
           const remote = await fetchRemoteStateRaw();
           if (remote) {
-            state.appointments = mergeByIdKeepLatest(state.appointments, remote.appointments);
+            state.deletedAppointmentIds = Array.from(new Set([...(state.deletedAppointmentIds || []), ...(remote.deletedAppointmentIds || [])])).slice(-300);
+            const delSet = new Set(state.deletedAppointmentIds);
+            state.appointments = mergeByIdKeepLatest(state.appointments, remote.appointments).filter(a => !delSet.has(a.id));
             if (reason !== 'del_client') {
               state.clients = mergeClientsList(state.clients, remote.clients);
             }
@@ -2763,6 +2789,16 @@ Didi Studio`;
         document.getElementById('reject-modal-client-info').textContent = `${appt.code} · ${cName} (${formatLongDateEs(appt.date)} · ${formatTime12(appt.startTime)})`;
         document.getElementById('reject-reason-input').value = appt.rejectReason || '';
         document.getElementById('modal-reject-appointment').classList.remove('hidden');
+        if (window.lucide) window.lucide.createIcons();
+      }
+
+      function openConfirmDeleteApptModal(apptId) {
+        const appt = state.appointments.find(a => a.id === apptId);
+        if (!appt) return;
+        pendingDeleteApptId = apptId;
+        const cName = (appt.clientData && appt.clientData.fullName) || 'Clienta';
+        document.getElementById('confirm-del-appt-desc').textContent = `Vas a eliminar definitivamente la cita ${appt.code} de ${cName} (${formatLongDateEs(appt.date)} · ${formatTime12(appt.startTime)}). Esta acción no se puede deshacer y se eliminará también en la nube.`;
+        document.getElementById('modal-confirm-delete-appt').classList.remove('hidden');
         if (window.lucide) window.lucide.createIcons();
       }
 
@@ -4280,6 +4316,9 @@ Didi Studio`;
                     <span>WhatsApp Rechazo</span>
                   </button>
                 ` : ''}
+                <button type="button" data-del-appt="${a.id}" class="p-1.5 rounded-lg text-[#9A8A7D] hover:text-[#A14040] hover:bg-[#FDF0F0] transition" title="Eliminar cita">
+                  <i data-lucide="trash-2" class="w-4 h-4"></i>
+                </button>
               </div>
             </div>
           `;
@@ -4291,6 +4330,9 @@ Didi Studio`;
         container.querySelectorAll('[data-wa-reject]').forEach(btn => btn.addEventListener('click', () => {
           const appt = state.appointments.find(x => x.id === btn.getAttribute('data-wa-reject'));
           if (appt) openRejectWhatsapp(appt);
+        }));
+        container.querySelectorAll('[data-del-appt]').forEach(btn => btn.addEventListener('click', () => {
+          openConfirmDeleteApptModal(btn.getAttribute('data-del-appt'));
         }));
         container.querySelectorAll('[data-wa-confirm]').forEach(btn => btn.addEventListener('click', () => {
           const appt = state.appointments.find(x => x.id === btn.getAttribute('data-wa-confirm'));
@@ -5883,29 +5925,31 @@ Didi Studio`;
         }
         document.getElementById('btn-confirm-reject-only').addEventListener('click', () => executeRejectAppointment(false));
         document.getElementById('btn-confirm-reject-wa').addEventListener('click', () => executeRejectAppointment(true));
-        document.getElementById('btn-admin-delete-appt').addEventListener('click', async () => {
-          const idx = state.appointments.findIndex(a => a.id === editingAppointmentId);
-          if (idx === -1) return;
-          state.appointments.splice(idx, 1);
-          document.getElementById('modal-admin-appointment').classList.add('hidden');
-          // Push deletion directly without re-merging the deleted ID back from remote
-          state.lastSavedAt = new Date().toISOString();
-          MediaDB.set('full_state_backup', state);
-          try { localStorage.setItem(STORAGE_KEY, JSON.stringify(buildLightweightLocalCopy(state))); } catch (e) {}
-          const url = (state.config.supabaseUrl || '').trim().replace(/\/$/, '');
-          const key = (state.config.supabaseKey || '').trim();
-          if (url && key && url.startsWith('https://')) {
-            try {
-              await fetch(`${url}/rest/v1/didi_studio_state`, {
-                method: 'POST',
-                headers: buildSupabaseHeaders(key, { 'Content-Type': 'application/json', 'Prefer': 'resolution=merge-duplicates' }),
-                body: JSON.stringify({ id: 'main', payload: state, updated_at: state.lastSavedAt, last_action: 'delete_appointment' })
-              });
-            } catch (e) {}
+        document.getElementById('btn-admin-delete-appt').addEventListener('click', () => {
+          if (editingAppointmentId) openConfirmDeleteApptModal(editingAppointmentId);
+        });
+
+        function closeConfirmDeleteApptModal() {
+          pendingDeleteApptId = null;
+          document.getElementById('modal-confirm-delete-appt').classList.add('hidden');
+        }
+        document.getElementById('btn-cancel-del-appt').addEventListener('click', closeConfirmDeleteApptModal);
+        document.getElementById('btn-cancel-del-appt-x').addEventListener('click', closeConfirmDeleteApptModal);
+        document.getElementById('btn-confirm-del-appt').addEventListener('click', async () => {
+          if (!pendingDeleteApptId) return;
+          const idToDel = pendingDeleteApptId;
+          const idx = state.appointments.findIndex(a => a.id === idToDel);
+          if (idx !== -1) state.appointments.splice(idx, 1);
+          if (!Array.isArray(state.deletedAppointmentIds)) state.deletedAppointmentIds = [];
+          if (!state.deletedAppointmentIds.includes(idToDel)) state.deletedAppointmentIds.push(idToDel);
+          closeConfirmDeleteApptModal();
+          if (editingAppointmentId === idToDel) {
+            document.getElementById('modal-admin-appointment').classList.add('hidden');
           }
+          await saveStateImmediately('delete_appointment');
           renderAdminAppointments();
           renderSlots();
-          showToast('Registro de cita eliminado');
+          showToast('Cita eliminada definitivamente');
         });
 
         // Admin Services & Excel
