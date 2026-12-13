@@ -2335,11 +2335,11 @@ Didi Studio`;
           bookingEyebrow: 'Beauty Studio Personalizado',
           bookingTitle: 'Reserva tu próximo momento',
           bookingSubtitle: 'Elige tus servicios, selecciona el día en el desplegable y separa tu horario en segundos.',
-          heroMediaUrl: '',
-          hasCustomHeroMedia: false,
+          heroMediaUrl: './portada_web.mp4',
+          hasCustomHeroMedia: true,
           heroPosterDataUrl: '',
-          heroMobileMediaUrl: '',
-          hasCustomMobileHero: false,
+          heroMobileMediaUrl: './portada_movil_rapida.mp4',
+          hasCustomMobileHero: true,
           nailsPolicyText: 'Todos los precios de uñas son en base a francesa o color entero, diseños tienen costo adicional.',
           designPhotoTitle: 'Adjunta una imagen de referencia o estado actual',
           designPhotoHelperText: 'Puedes subir una foto del diseño deseado o del estado actual de tus uñas, pestañas o cejas para que Diveana evalúe detalles o tiempo adicional.',
@@ -2407,8 +2407,8 @@ Didi Studio`;
           ownerWhatsapp: '971840892',
           ownerEmail: '',
           makeWebhookUrl: '',
-          supabaseUrl: 'https://fxibtdwhxlbuaqpohdmc.supabase.co',
-          supabaseKey: 'sb_publishable_DIcAJPICSbMHFDs1JACQ7g_2iNtm5XA',
+          supabaseUrl: 'https://srozghdyjpchmfdkszit.supabase.co',
+          supabaseKey: 'sb_publishable_b1IbnYUOPblAVVsG1H3ahA_y-izjkSa',
           weeklyHours: {
             0: { open: false, start: '09:30', end: '18:00', label: 'Domingo' },
             1: { open: true, start: '09:30', end: '18:00', label: 'Lunes' },
@@ -2473,6 +2473,35 @@ Didi Studio`;
       let activeHeroObjectUrl = null;
       let serviceRefCache = {};      // { [serviceId]: dataUrl }
 
+      const ACTIVE_SUPABASE_URL = 'https://srozghdyjpchmfdkszit.supabase.co';
+      const ACTIVE_SUPABASE_KEY = 'sb_publishable_b1IbnYUOPblAVVsG1H3ahA_y-izjkSa';
+      const BLOCKED_SUPABASE_HOST = 'fxibtdwhxlbuaqpohdmc.supabase.co';
+
+      function normalizeSupabaseUrl(raw) {
+        return String(raw || '').trim().replace(/\/rest\/v1\/?$/i, '').replace(/\/+$/, '');
+      }
+
+      function migrateBlockedSupabaseConfig(cfg) {
+        if (!cfg) return cfg;
+        const curUrl = normalizeSupabaseUrl(cfg.supabaseUrl);
+        if (!curUrl || curUrl.includes(BLOCKED_SUPABASE_HOST)) {
+          cfg.supabaseUrl = ACTIVE_SUPABASE_URL;
+          cfg.supabaseKey = ACTIVE_SUPABASE_KEY;
+        } else {
+          cfg.supabaseUrl = curUrl;
+          cfg.supabaseKey = String(cfg.supabaseKey || '').trim() || ACTIVE_SUPABASE_KEY;
+        }
+        if (cfg.heroMediaUrl && String(cfg.heroMediaUrl).includes(BLOCKED_SUPABASE_HOST)) {
+          cfg.heroMediaUrl = './portada_web.mp4';
+          cfg.hasCustomHeroMedia = true;
+        }
+        if (cfg.heroMobileMediaUrl && String(cfg.heroMobileMediaUrl).includes(BLOCKED_SUPABASE_HOST)) {
+          cfg.heroMobileMediaUrl = './portada_movil_rapida.mp4';
+          cfg.hasCustomMobileHero = true;
+        }
+        return cfg;
+      }
+
       function loadState() {
         try {
           const raw = localStorage.getItem(STORAGE_KEY);
@@ -2499,8 +2528,14 @@ Didi Studio`;
               config: {
                 ...DEFAULT_STATE.config,
                 ...cfgParsed,
-                supabaseUrl: (cfgParsed.supabaseUrl && cfgParsed.supabaseUrl.trim()) || 'https://fxibtdwhxlbuaqpohdmc.supabase.co',
-                supabaseKey: (cfgParsed.supabaseKey && cfgParsed.supabaseKey.trim()) || 'sb_publishable_DIcAJPICSbMHFDs1JACQ7g_2iNtm5XA',
+                ...migrateBlockedSupabaseConfig({
+                  supabaseUrl: cfgParsed.supabaseUrl,
+                  supabaseKey: cfgParsed.supabaseKey,
+                  heroMediaUrl: cfgParsed.heroMediaUrl,
+                  hasCustomHeroMedia: cfgParsed.hasCustomHeroMedia,
+                  heroMobileMediaUrl: cfgParsed.heroMobileMediaUrl,
+                  hasCustomMobileHero: cfgParsed.hasCustomMobileHero
+                }),
                 formFields: mergedFields,
                 weeklyHours: { ...DEFAULT_STATE.config.weeklyHours, ...((parsed.config && parsed.config.weeklyHours) || {}) },
                 categoryMultiSelect: { ...DEFAULT_STATE.config.categoryMultiSelect, ...((parsed.config && parsed.config.categoryMultiSelect) || {}) },
@@ -2654,7 +2689,7 @@ Didi Studio`;
       }
 
       async function fetchRemoteStateRaw() {
-        const url = (state.config.supabaseUrl || '').trim().replace(/\/$/, '');
+        const url = normalizeSupabaseUrl(state.config.supabaseUrl);
         const key = (state.config.supabaseKey || '').trim();
         if (!url || !key || !url.startsWith('https://')) return null;
         try {
@@ -2752,7 +2787,7 @@ Didi Studio`;
       }
 
       async function uploadFileToSupabaseStorage(file, folder) {
-        const url = (state.config.supabaseUrl || '').trim().replace(/\/$/, '');
+        const url = normalizeSupabaseUrl(state.config.supabaseUrl);
         const key = (state.config.supabaseKey || '').trim();
         if (!url || !key || !url.startsWith('https://')) return null;
         try {
@@ -2777,7 +2812,7 @@ Didi Studio`;
       }
 
       async function syncToSupabaseSilently(reason) {
-        const url = (state.config.supabaseUrl || '').trim().replace(/\/$/, '');
+        const url = normalizeSupabaseUrl(state.config.supabaseUrl);
         const key = (state.config.supabaseKey || '').trim();
         if (!url || !key || !url.startsWith('https://')) return false;
         try {
@@ -7070,7 +7105,7 @@ Didi Studio`;
           });
         });
         document.getElementById('btn-save-sb-cfg').addEventListener('click', async () => {
-          state.config.supabaseUrl = document.getElementById('cfg-sb-url').value.trim();
+          state.config.supabaseUrl = normalizeSupabaseUrl(document.getElementById('cfg-sb-url').value);
           state.config.supabaseKey = document.getElementById('cfg-sb-key').value.trim();
           saveStateImmediately('save_supabase');
           const pulled = await hydrateFromSupabase(true);
@@ -7164,15 +7199,15 @@ Didi Studio`;
             try {
               const keepUrl = state.config.supabaseUrl;
               const keepKey = state.config.supabaseKey;
-              const impCfg = parsed.config || {};
+              const impCfg = migrateBlockedSupabaseConfig({ ...(parsed.config || {}) });
               state = {
                 ...DEFAULT_STATE,
                 ...parsed,
                 config: {
                   ...DEFAULT_STATE.config,
                   ...impCfg,
-                  supabaseUrl: impCfg.supabaseUrl || keepUrl,
-                  supabaseKey: impCfg.supabaseKey || keepKey,
+                  supabaseUrl: impCfg.supabaseUrl || keepUrl || ACTIVE_SUPABASE_URL,
+                  supabaseKey: impCfg.supabaseKey || keepKey || ACTIVE_SUPABASE_KEY,
                   weeklyHours: { ...DEFAULT_STATE.config.weeklyHours, ...(impCfg.weeklyHours || {}) },
                   categoryMultiSelect: { ...DEFAULT_STATE.config.categoryMultiSelect, ...(impCfg.categoryMultiSelect || {}) },
                   socials: { ...DEFAULT_STATE.config.socials, ...(impCfg.socials || {}) }
