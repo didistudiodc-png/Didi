@@ -642,6 +642,23 @@
                 </div>
               </div>
 
+              <!-- Completar perfil (clientas registradas manualmente por admin sin fecha de nacimiento) -->
+              <div id="step3-complete-profile-box" class="hidden p-3.5 rounded-xl bg-[#FFFBF5] border border-[#E5D5C3] space-y-2.5 text-left">
+                <div class="text-xs font-medium text-[#5E4634] leading-snug">
+                  Para completar tu perfil en Didi Studio, ingresa tu fecha de nacimiento por única vez:
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                  <div>
+                    <label for="step3-freq-dob" class="block text-xs font-medium text-[#4A382B] mb-1">Fecha de nacimiento <span class="text-[#A14040]">*</span></label>
+                    <input id="step3-freq-dob" type="date" required class="w-full rounded-xl border border-[#D8CBBF] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#4A382B]" />
+                  </div>
+                  <div>
+                    <label for="step3-freq-email" class="block text-xs font-medium text-[#4A382B] mb-1">Correo electrónico <span class="text-[#7C6A5C] font-normal">(opcional)</span></label>
+                    <input id="step3-freq-email" type="email" placeholder="tu@correo.com" class="w-full rounded-xl border border-[#D8CBBF] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#4A382B]" />
+                  </div>
+                </div>
+              </div>
+
               <div>
                 <label for="step3-freq-notes" class="block text-xs text-[#4A382B] mb-1">Comentarios o alergias <span class="text-[#7C6A5C]">(opcional)</span></label>
                 <input id="step3-freq-notes" type="text" placeholder="Opcional" class="w-full rounded-xl border border-[#E3D9CE] bg-white px-3.5 py-2 text-xs focus:outline-none focus:border-[#4A382B]" />
@@ -845,6 +862,10 @@
                   <span>Calendario</span>
                 </button>
               </div>
+              <button id="btn-open-express-appt" type="button" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5">
+                <i data-lucide="calendar-plus" class="w-3.5 h-3.5"></i>
+                <span>Nueva cita express</span>
+              </button>
               <button id="btn-export-appointments-xlsx" type="button" class="btn-outline px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5">
                 <i data-lucide="download" class="w-3.5 h-3.5"></i>
                 <span>Exportar citas</span>
@@ -1093,10 +1114,16 @@
                 <h2 class="font-editorial text-2xl font-semibold">Base de Datos de Clientas</h2>
                 <p class="text-xs text-[#7C6A5C]">Nombre, teléfono, fecha de nacimiento y correo registrados.</p>
               </div>
-              <button id="btn-export-clients-xlsx" type="button" class="btn-outline px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                <span>Exportar Excel</span>
-              </button>
+              <div class="flex flex-wrap items-center gap-2">
+                <button id="btn-open-add-client" type="button" class="btn-primary px-3.5 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5">
+                  <i data-lucide="user-plus" class="w-3.5 h-3.5"></i>
+                  <span>Agregar clienta</span>
+                </button>
+                <button id="btn-export-clients-xlsx" type="button" class="btn-outline px-3 py-2 rounded-xl text-xs font-medium flex items-center gap-1.5">
+                  <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                  <span>Exportar Excel</span>
+                </button>
+              </div>
             </div>
             <div class="overflow-x-auto">
               <table class="w-full text-left text-xs border-collapse min-w-[540px]">
@@ -1965,6 +1992,151 @@
     </div>
   </div>
 
+  <!-- MODAL: AGREGAR CLIENTA MANUALMENTE -->
+  <div id="modal-add-client" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="card-editorial w-full max-w-md p-6 relative my-auto">
+      <button id="btn-close-add-client" type="button" class="absolute right-4 top-4 text-[#7C6A5C] hover:text-[#4A382B]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="text-[11px] uppercase tracking-wider text-[#7C6A5C] font-medium">Base de Datos de Clientas</div>
+      <h3 class="font-editorial text-2xl font-semibold text-[#4A382B] mt-0.5">Agregar clienta</h3>
+      <p class="text-xs text-[#7C6A5C] mt-1">Solo necesitas nombre y celular. Quedará registrada como clienta frecuente y, cuando ingrese al portal web, el sistema le pedirá su fecha de nacimiento (obligatorio) y correo (opcional).</p>
+
+      <form id="form-add-client-manual" class="mt-4 space-y-3 text-xs">
+        <div>
+          <label for="add-client-name" class="block font-medium text-[#4A382B] mb-1">Nombre y apellido <span class="text-[#A14040]">*</span></label>
+          <input id="add-client-name" type="text" required placeholder="Ej. Camila Torres" class="w-full rounded-xl border border-[#D8CBBF] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#4A382B] focus:bg-white" />
+        </div>
+        <div>
+          <label for="add-client-phone" class="block font-medium text-[#4A382B] mb-1">Celular <span class="text-[#A14040]">*</span></label>
+          <input id="add-client-phone" type="tel" required placeholder="Ej. 987654321" class="w-full rounded-xl border border-[#D8CBBF] bg-[#FAF8F5] px-3.5 py-2.5 text-sm focus:outline-none focus:border-[#4A382B] focus:bg-white" />
+        </div>
+        <label class="flex items-center gap-2 p-3 rounded-xl bg-[#FDF6F4] border border-[#E7C9C3] cursor-pointer">
+          <input id="add-client-vip" type="checkbox" class="w-4 h-4 accent-[#8E535F]" />
+          <span class="text-[#7E4A43] font-medium">Marcar como Clienta VIP (reserva sin abono)</span>
+        </label>
+        <div class="pt-2 flex justify-end gap-2">
+          <button id="btn-cancel-add-client" type="button" class="btn-outline px-4 py-2 rounded-xl text-xs font-medium">Cancelar</button>
+          <button type="submit" class="btn-primary px-4 py-2 rounded-xl text-xs font-medium">Guardar clienta</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL: NUEVA CITA MANUAL EXPRESS -->
+  <div id="modal-express-appointment" class="hidden fixed inset-0 z-50 modal-backdrop flex items-center justify-center p-4 overflow-y-auto">
+    <div class="card-editorial w-full max-w-2xl p-6 relative my-8 max-h-[92vh] overflow-y-auto">
+      <button id="btn-close-express-appt" type="button" class="absolute right-4 top-4 text-[#7C6A5C] hover:text-[#4A382B]">
+        <i data-lucide="x" class="w-5 h-5"></i>
+      </button>
+      <div class="text-[11px] uppercase tracking-wider text-[#7C6A5C] font-medium">Registro rápido desde administración</div>
+      <h3 class="font-editorial text-2xl font-semibold text-[#4A382B] mt-0.5">Nueva cita manual express</h3>
+      <p class="text-xs text-[#7C6A5C] mt-1">Se registrará directamente como <strong>Confirmada</strong> en Lista y Calendario, con las mismas opciones de edición, reprogramación y WhatsApp.</p>
+
+      <div class="mt-4 space-y-4 text-xs">
+        <!-- 1. Selección o creación de clienta -->
+        <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E3D9CE] space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-[#4A382B]">1. Clienta</span>
+            <div class="inline-flex rounded-lg border border-[#E3D9CE] bg-white p-0.5 text-[11px]">
+              <button id="btn-express-mode-existing" type="button" class="tab-pill active px-2.5 py-1 rounded-md font-medium">Clienta registrada</button>
+              <button id="btn-express-mode-new" type="button" class="tab-pill px-2.5 py-1 rounded-md font-medium">Nueva clienta manual</button>
+            </div>
+          </div>
+
+          <!-- Clienta existente -->
+          <div id="express-client-existing-box" class="space-y-2">
+            <input id="express-client-search" type="text" placeholder="Buscar clienta por nombre o celular..." class="w-full rounded-lg border border-[#E3D9CE] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#4A382B]" />
+            <select id="express-client-select" class="w-full rounded-lg border border-[#E3D9CE] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#4A382B]"></select>
+            <div id="express-client-selected-hint" class="text-[11px] text-[#7C6A5C]"></div>
+          </div>
+
+          <!-- Nueva clienta manual -->
+          <div id="express-client-new-box" class="hidden space-y-2.5">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div>
+                <label for="express-new-name" class="block text-[#4A382B] mb-1">Nombre y apellido <span class="text-[#A14040]">*</span></label>
+                <input id="express-new-name" type="text" placeholder="Ej. Valeria Ríos" class="w-full rounded-lg border border-[#E3D9CE] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#4A382B]" />
+              </div>
+              <div>
+                <label for="express-new-phone" class="block text-[#4A382B] mb-1">Celular <span class="text-[#A14040]">*</span></label>
+                <input id="express-new-phone" type="tel" placeholder="Ej. 987654321" class="w-full rounded-lg border border-[#E3D9CE] bg-white px-3 py-2 text-xs focus:outline-none focus:border-[#4A382B]" />
+              </div>
+            </div>
+            <label class="inline-flex items-center gap-2 cursor-pointer text-[11px] text-[#7E4A43]">
+              <input id="express-new-vip" type="checkbox" class="w-3.5 h-3.5 accent-[#8E535F]" />
+              <span>Marcar como Clienta VIP (exonerada de abono)</span>
+            </label>
+            <div class="text-[11px] text-[#7C6A5C]">Se guardará como clienta frecuente; cuando entre por el portal web, se le pedirá completar su fecha de nacimiento y correo.</div>
+          </div>
+        </div>
+
+        <!-- 2. Servicios -->
+        <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E3D9CE] space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span class="font-semibold text-[#4A382B]">2. Servicios</span>
+            <span id="express-services-count" class="text-[11px] text-[#7C6A5C]">0 seleccionados</span>
+          </div>
+          <input id="express-service-search" type="text" placeholder="Filtrar servicios por nombre o categoría..." class="w-full rounded-lg border border-[#E3D9CE] bg-white px-3 py-1.5 text-xs focus:outline-none focus:border-[#4A382B]" />
+          <div id="express-services-list" class="max-h-40 overflow-y-auto divide-y divide-[#EFE8DF] rounded-lg border border-[#E3D9CE] bg-white px-2.5"></div>
+        </div>
+
+        <!-- 3. Fecha, horario y montos -->
+        <div class="p-4 rounded-xl bg-[#FAF8F5] border border-[#E3D9CE] space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-semibold text-[#4A382B]">3. Fecha, horario y montos</span>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer text-[11px] text-[#7C6A5C]">
+              <input id="express-force-mode" type="checkbox" class="w-3.5 h-3.5 accent-[#4A382B]" />
+              <span>Horario especial</span>
+            </label>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <label for="express-date" class="block text-[#7C6A5C] mb-1">Fecha <span class="text-[#A14040]">*</span></label>
+              <input id="express-date" type="date" class="w-full rounded-lg border border-[#E3D9CE] bg-white px-3 py-2 text-xs" />
+            </div>
+            <div>
+              <label class="block text-[#7C6A5C] mb-1">Hora inicio <span class="text-[#A14040]">*</span></label>
+              <select id="express-time-select" class="w-full rounded-lg border border-[#E3D9CE] bg-white px-3 py-2 text-xs"></select>
+              <input id="express-time-custom" type="time" class="hidden w-full rounded-lg border border-[#E3D9CE] bg-white px-3 py-2 text-xs" />
+            </div>
+          </div>
+          <div id="express-avail-note" class="text-[11px] text-[#7C6A5C]"></div>
+          <div id="express-conflict-warn" class="hidden p-2.5 rounded-lg bg-[#FBF0F0] border border-[#E3BEBE] text-[11px] text-[#9E3A3A] font-medium"></div>
+
+          <div class="grid grid-cols-3 gap-2.5">
+            <div>
+              <label for="express-duration" class="block text-[#7C6A5C] mb-1">Duración (min)</label>
+              <input id="express-duration" type="number" min="15" step="15" value="90" class="w-full rounded-lg border border-[#E3D9CE] bg-white px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="express-total" class="block text-[#7C6A5C] mb-1">Total (S/)</label>
+              <input id="express-total" type="number" min="0" step="1" value="0" class="w-full rounded-lg border border-[#E3D9CE] bg-white px-2.5 py-1.5 text-xs" />
+            </div>
+            <div>
+              <label for="express-deposit" class="block text-[#7C6A5C] mb-1">Abono (S/)</label>
+              <input id="express-deposit" type="number" min="0" step="1" value="0" class="w-full rounded-lg border border-[#E3D9CE] bg-white px-2.5 py-1.5 text-xs" />
+            </div>
+          </div>
+
+          <div>
+            <label for="express-note" class="block text-[#7C6A5C] mb-1">Nota interna de Diveana (opcional)</label>
+            <input id="express-note" type="text" placeholder="Ej. Reservada por WhatsApp / sin abono" class="w-full rounded-lg border border-[#E3D9CE] bg-white px-3 py-2 text-xs" />
+          </div>
+        </div>
+      </div>
+
+      <div class="mt-5 flex flex-wrap justify-end gap-2">
+        <button id="btn-cancel-express-appt" type="button" class="btn-outline px-4 py-2 rounded-xl text-xs font-medium">Cancelar</button>
+        <button id="btn-save-express-appt" type="button" class="btn-outline px-4 py-2 rounded-xl text-xs font-medium">Guardar cita confirmada</button>
+        <button id="btn-save-express-appt-wa" type="button" class="btn-primary px-4 py-2 rounded-xl text-xs font-medium inline-flex items-center gap-1.5">
+          <i data-lucide="message-circle" class="w-3.5 h-3.5"></i>
+          <span>Guardar y enviar WhatsApp</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     (function () {
       const STORAGE_KEY = 'didi_studio_state_v2';
@@ -2468,8 +2640,12 @@ Didi Studio`;
           if (!c) return;
           const k = keyOf(c);
           const prev = map.get(k);
-          if (!prev || getRecordTs(c) >= getRecordTs(prev)) {
+          if (!prev) {
             map.set(k, c);
+          } else if (getRecordTs(c) >= getRecordTs(prev)) {
+            map.set(k, { ...c, dob: c.dob || prev.dob || '', email: c.email || prev.email || '' });
+          } else {
+            map.set(k, { ...prev, dob: prev.dob || c.dob || '', email: prev.email || c.email || '' });
           }
         });
         return Array.from(map.values()).sort((a, b) => getRecordTs(b) - getRecordTs(a));
@@ -3830,6 +4006,21 @@ Didi Studio`;
             recBox.className = 'p-4 rounded-2xl bg-[#EEF6F1] border border-[#C6E0D0] space-y-3';
             document.getElementById('step3-recognized-identity').textContent = `${activeClientLoyalty.name} · ${activeClientLoyalty.phone}`;
           }
+
+          // Si fue registrada manualmente sin fecha de nacimiento, solicitarla obligatoriamente (y correo opcional)
+          const needsDob = !String(activeClientLoyalty.dob || '').trim();
+          const completeBox = document.getElementById('step3-complete-profile-box');
+          if (completeBox) {
+            completeBox.classList.toggle('hidden', !needsDob);
+            const dobInp = document.getElementById('step3-freq-dob');
+            const emailInp = document.getElementById('step3-freq-email');
+            if (needsDob) {
+              if (emailInp && !emailInp.value && activeClientLoyalty.email) emailInp.value = activeClientLoyalty.email;
+            } else {
+              if (dobInp) dobInp.value = '';
+              if (emailInp) emailInp.value = '';
+            }
+          }
         }
         if (step3Mode === 'new') {
           const dVal = Number(state.config.newClientDiscountVal || 0);
@@ -3846,13 +4037,19 @@ Didi Studio`;
       function getClientFormValues() {
         if (step3Mode === 'recognized' && activeClientLoyalty) {
           const notesEl = document.getElementById('step3-freq-notes');
+          const needsDob = !String(activeClientLoyalty.dob || '').trim();
+          const dobEl = document.getElementById('step3-freq-dob');
+          const emailEl = document.getElementById('step3-freq-email');
+          const dobVal = needsDob ? (dobEl ? dobEl.value.trim() : '') : activeClientLoyalty.dob;
+          const emailInputVal = emailEl ? emailEl.value.trim().toLowerCase() : '';
+          const emailVal = needsDob ? (emailInputVal || activeClientLoyalty.email || '') : (activeClientLoyalty.email || '');
           return {
-            valid: true,
+            valid: !needsDob || Boolean(dobVal),
             values: {
               fullName: activeClientLoyalty.name,
               phone: activeClientLoyalty.phone,
-              dob: activeClientLoyalty.dob || '',
-              email: activeClientLoyalty.email || '',
+              dob: dobVal,
+              email: emailVal,
               notes: notesEl ? notesEl.value.trim() : ''
             }
           };
@@ -3943,7 +4140,9 @@ Didi Studio`;
             hintEl.textContent = 'Pendiente escoger día y horario disponible.';
             hintEl.classList.remove('hidden');
           } else if (!formCheck.valid) {
-            hintEl.textContent = 'Pendiente completar tus datos para reservar.';
+            hintEl.textContent = (step3Mode === 'recognized' && activeClientLoyalty && !String(activeClientLoyalty.dob || '').trim())
+              ? 'Pendiente ingresar tu fecha de nacimiento para reservar.'
+              : 'Pendiente completar tus datos para reservar.';
             hintEl.classList.remove('hidden');
           } else {
             hintEl.classList.add('hidden');
@@ -4134,11 +4333,14 @@ Didi Studio`;
           adminNote: ''
         };
 
-        // Si es clienta nueva desde Paso 3, guardarla automáticamente en la base de datos de clientas
+        // Guardar clienta nueva o actualizar fecha de nacimiento / correo faltantes de clienta manual
         if (formRes.values.fullName && formRes.values.phone) {
           const cleanP = normalizePhone9(formRes.values.phone);
-          const existsCli = state.clients.some(c => normalizePhone9(c.phone) === cleanP || (formRes.values.email && c.email && c.email.toLowerCase() === formRes.values.email.toLowerCase()));
-          if (!existsCli) {
+          const existingCli = state.clients.find(c =>
+            (cleanP && normalizePhone9(c.phone) === cleanP) ||
+            (formRes.values.email && c.email && c.email.toLowerCase() === formRes.values.email.toLowerCase())
+          );
+          if (!existingCli) {
             state.clients.unshift({
               id: 'cli-' + Date.now(),
               name: formRes.values.fullName,
@@ -4149,6 +4351,19 @@ Didi Studio`;
               createdAt: now.toISOString(),
               updatedAt: now.toISOString()
             });
+          } else {
+            let cliChanged = false;
+            if (formRes.values.dob && !String(existingCli.dob || '').trim()) {
+              existingCli.dob = formRes.values.dob;
+              cliChanged = true;
+            }
+            if (formRes.values.email && !String(existingCli.email || '').trim()) {
+              existingCli.email = formRes.values.email;
+              cliChanged = true;
+            }
+            if (cliChanged) {
+              existingCli.updatedAt = now.toISOString();
+            }
           }
         }
         state.appointments.unshift(appt);
@@ -4280,6 +4495,8 @@ Didi Studio`;
             ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F5E6E3] text-[#7E4A43] border border-[#DFBFBA]">✦ VIP</span>' : '';
           const reschedBadge = a.rescheduled
             ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#F3EAE2] text-[#7C5A44]">Reprogramada</span>' : '';
+          const expressBadge = a.manualExpress
+            ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-medium bg-[#EDE8F5] text-[#5B4578]">Express</span>' : '';
           const countdown = a.status === 'pending'
             ? `<span data-countdown-to="${a.autoConfirmAt}" class="text-[11px] font-medium text-[#B07625]"></span>` : '';
           const clientName = a.clientData.fullName || Object.values(a.clientData)[0] || 'Clienta';
@@ -4292,7 +4509,7 @@ Didi Studio`;
                   <span class="font-semibold text-sm text-[#4A382B]">${clientName}</span>
                   <span class="text-xs text-[#7C6A5C]">${clientPhone}</span>
                   <span class="text-[10px] text-[#8E7866] font-mono">${a.code}</span>
-                  ${statusBadge} ${vipBadge} ${ocrBadge} ${designBadge} ${reschedBadge} ${countdown}
+                  ${statusBadge} ${expressBadge} ${vipBadge} ${ocrBadge} ${designBadge} ${reschedBadge} ${countdown}
                 </div>
                 <div class="text-xs text-[#4A382B]">
                   <strong>${formatLongDateEs(a.date)}</strong> · ${a.startTime ? `${formatTime12(a.startTime)} – ${formatTime12(minToTime(timeToMin(a.startTime) + Number(a.durationMin)))}` : 'Hora por definir'} (${a.durationMin} min)
@@ -4963,7 +5180,7 @@ Didi Studio`;
           <tr>
             <td class="py-2.5 pr-2 font-medium text-[#4A382B]">${c.name}${bdayTag}</td>
             <td class="py-2.5 px-2">${c.phone}</td>
-            <td class="py-2.5 px-2">${c.dob || '--'}</td>
+            <td class="py-2.5 px-2">${c.dob || '<span class="text-[10px] px-1.5 py-0.5 rounded-full bg-[#FEF6E6] text-[#B07625]">Pendiente</span>'}</td>
             <td class="py-2.5 px-2">${c.email || '--'}</td>
             <td class="py-2.5 px-2 text-center">
               <input type="checkbox" data-vip-client="${idx}" ${c.isVip ? 'checked' : ''} class="w-4 h-4 accent-[#8E535F] cursor-pointer" title="Marcar como Clienta VIP (reserva sin abono)" />
@@ -5552,8 +5769,19 @@ Didi Studio`;
           activeClientLoyalty = null;
           step3Mode = 'lookup';
           document.getElementById('step3-lookup-input').value = '';
+          const dEl = document.getElementById('step3-freq-dob');
+          const eEl = document.getElementById('step3-freq-email');
+          if (dEl) dEl.value = '';
+          if (eEl) eEl.value = '';
           renderStep3State();
           renderSummary();
+        });
+        ['step3-freq-dob', 'step3-freq-email'].forEach(id => {
+          const el = document.getElementById(id);
+          if (el) {
+            el.addEventListener('input', () => renderSummary());
+            el.addEventListener('change', () => renderSummary());
+          }
         });
         document.getElementById('btn-step3-back-lookup').addEventListener('click', () => {
           activeClientLoyalty = null;
@@ -5575,17 +5803,29 @@ Didi Studio`;
             (email && c.email && c.email.toLowerCase() === email)
           );
           if (existing) {
-            activeClientLoyalty = { type: 'frequent', name: existing.name, phone: existing.phone };
+            let updatedExisting = false;
+            if (dob && !String(existing.dob || '').trim()) { existing.dob = dob; updatedExisting = true; }
+            if (email && !String(existing.email || '').trim()) { existing.email = email; updatedExisting = true; }
+            if (updatedExisting) {
+              existing.updatedAt = new Date().toISOString();
+              saveStateImmediately('complete_client_profile');
+            }
+            activeClientLoyalty = {
+              type: 'frequent',
+              name: existing.name,
+              phone: existing.phone,
+              email: existing.email || email || '',
+              dob: existing.dob || dob || '',
+              isVip: Boolean(existing.isVip)
+            };
             showToast('¡Ya estabas registrada! Te reconocimos como clienta frecuente.');
           } else {
-            const rec = { id: 'cli-' + Date.now(), name, phone, dob, email, createdAt: new Date().toISOString() };
+            const rec = { id: 'cli-' + Date.now(), name, phone, dob, email, isVip: false, createdAt: new Date().toISOString(), updatedAt: new Date().toISOString() };
             state.clients.unshift(rec);
             saveStateImmediately('new_client_db');
-            activeClientLoyalty = { type: 'new', name: rec.name, phone: rec.phone };
+            activeClientLoyalty = { type: 'new', name: rec.name, phone: rec.phone, email: email || '', dob: dob || '', isVip: false };
             showToast('¡Registro listo! Descuento de clienta nueva activado.');
           }
-          activeClientLoyalty.email = email || '';
-          activeClientLoyalty.dob = dob || '';
           step3Mode = 'recognized';
           renderStep3State();
 
@@ -5677,6 +5917,10 @@ Didi Studio`;
           activeClientLoyalty = null;
           step3Mode = 'lookup';
           document.getElementById('step3-lookup-input').value = '';
+          const dEl = document.getElementById('step3-freq-dob');
+          const eEl = document.getElementById('step3-freq-email');
+          if (dEl) dEl.value = '';
+          if (eEl) eEl.value = '';
           renderStep3State();
           renderSummary();
         });
@@ -5956,6 +6200,410 @@ Didi Studio`;
           renderAdminAppointments();
           renderSlots();
           showToast('Cita eliminada definitivamente');
+        });
+
+        // ================= AGREGAR CLIENTA MANUALMENTE (ADMIN) =================
+        function closeAddClientModal() {
+          document.getElementById('modal-add-client').classList.add('hidden');
+          document.getElementById('form-add-client-manual').reset();
+        }
+        document.getElementById('btn-open-add-client').addEventListener('click', () => {
+          document.getElementById('form-add-client-manual').reset();
+          document.getElementById('modal-add-client').classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
+          setTimeout(() => document.getElementById('add-client-name').focus(), 50);
+        });
+        document.getElementById('btn-close-add-client').addEventListener('click', closeAddClientModal);
+        document.getElementById('btn-cancel-add-client').addEventListener('click', closeAddClientModal);
+        document.getElementById('form-add-client-manual').addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const name = document.getElementById('add-client-name').value.trim();
+          const phone = document.getElementById('add-client-phone').value.trim();
+          const isVip = document.getElementById('add-client-vip').checked;
+          const pDigits = phone.replace(/\D/g, '');
+          const p9 = normalizePhone9(phone);
+          if (!name || pDigits.length < 7) {
+            showToast('Ingresa un nombre válido y un número de celular (mínimo 7 dígitos).', 'warn');
+            return;
+          }
+          const dup = (state.clients || []).find(c => {
+            const c9 = normalizePhone9(c.phone);
+            return (p9.length === 9 && c9 === p9) || (pDigits.length >= 7 && String(c.phone || '').replace(/\D/g, '') === pDigits);
+          });
+          if (dup) {
+            showToast(`Ya existe una clienta registrada con ese celular (${dup.name}).`, 'warn');
+            return;
+          }
+          const nowIso = new Date().toISOString();
+          state.clients.unshift({
+            id: 'cli-' + Date.now(),
+            name,
+            phone,
+            dob: '',
+            email: '',
+            isVip,
+            manualAdded: true,
+            createdAt: nowIso,
+            updatedAt: nowIso
+          });
+          await saveStateImmediately('add_client_manual');
+          renderAdminClients();
+          closeAddClientModal();
+          showToast(`Clienta ${name} agregada correctamente`);
+        });
+
+        // ================= NUEVA CITA MANUAL EXPRESS (ADMIN) =================
+        let expressClientMode = 'existing'; // 'existing' | 'new'
+        let expressSelectedServices = new Set();
+
+        function setExpressClientMode(mode) {
+          expressClientMode = mode;
+          document.getElementById('btn-express-mode-existing').classList.toggle('active', mode === 'existing');
+          document.getElementById('btn-express-mode-new').classList.toggle('active', mode === 'new');
+          document.getElementById('express-client-existing-box').classList.toggle('hidden', mode !== 'existing');
+          document.getElementById('express-client-new-box').classList.toggle('hidden', mode !== 'new');
+          syncExpressDefaultDeposit();
+        }
+
+        function renderExpressClientSelect() {
+          const q = (document.getElementById('express-client-search').value || '').trim().toLowerCase();
+          const sel = document.getElementById('express-client-select');
+          const curVal = sel.value;
+          const matches = (state.clients || []).filter(c => {
+            if (!q) return true;
+            return `${c.name || ''} ${c.phone || ''} ${c.email || ''}`.toLowerCase().includes(q);
+          });
+          if (matches.length === 0) {
+            sel.innerHTML = '<option value="">No se encontraron clientas (cambia a "Nueva clienta manual")</option>';
+          } else {
+            sel.innerHTML = matches.map(c => {
+              const tags = [c.isVip ? 'VIP' : '', !c.dob ? 'Sin cumple' : ''].filter(Boolean).join(' · ');
+              return `<option value="${c.id}">${c.name} · ${c.phone}${tags ? ' [' + tags + ']' : ''}</option>`;
+            }).join('');
+            if (curVal && matches.some(c => c.id === curVal)) sel.value = curVal;
+          }
+          updateExpressSelectedClientHint();
+          syncExpressDefaultDeposit();
+        }
+
+        function updateExpressSelectedClientHint() {
+          const hint = document.getElementById('express-client-selected-hint');
+          const selId = document.getElementById('express-client-select').value;
+          const cli = (state.clients || []).find(c => c.id === selId);
+          if (!cli) {
+            hint.textContent = '';
+            return;
+          }
+          const parts = [cli.isVip ? '✦ Clienta VIP (sin abono)' : 'Clienta frecuente'];
+          if (!cli.dob) parts.push('Pendiente completar fecha de nacimiento en portal web');
+          hint.textContent = parts.join(' · ');
+        }
+
+        function syncExpressDefaultDeposit() {
+          const depEl = document.getElementById('express-deposit');
+          if (!depEl) return;
+          let isVip = false;
+          if (expressClientMode === 'existing') {
+            const selId = document.getElementById('express-client-select').value;
+            const cli = (state.clients || []).find(c => c.id === selId);
+            isVip = Boolean(cli && cli.isVip);
+          } else {
+            isVip = document.getElementById('express-new-vip').checked;
+          }
+          depEl.value = isVip ? 0 : Number(state.config.defaultDeposit || 35);
+        }
+
+        function renderExpressServicesList() {
+          const q = (document.getElementById('express-service-search').value || '').trim().toLowerCase();
+          const container = document.getElementById('express-services-list');
+          const visibleSrvs = (state.services || []).filter(s => {
+            if (!q) return true;
+            return `${s.name || ''} ${s.category || ''}`.toLowerCase().includes(q);
+          });
+          if (visibleSrvs.length === 0) {
+            container.innerHTML = '<div class="py-3 text-center text-[#7C6A5C] italic">No se encontraron servicios.</div>';
+          } else {
+            container.innerHTML = visibleSrvs.map(s => {
+              const checked = expressSelectedServices.has(s.id) ? 'checked' : '';
+              return `
+                <label class="flex items-center justify-between gap-2 py-2 cursor-pointer hover:bg-[#FAF8F5] px-1 rounded">
+                  <span class="flex items-center gap-2 min-w-0">
+                    <input type="checkbox" data-express-srv="${s.id}" ${checked} class="w-3.5 h-3.5 accent-[#4A382B] shrink-0" />
+                    <span class="truncate text-[#4A382B] font-medium">${s.name}</span>
+                    <span class="text-[10px] text-[#8E7866] shrink-0 hidden sm:inline">(${s.category})</span>
+                  </span>
+                  <span class="text-[11px] text-[#7C6A5C] shrink-0">${s.duration} min · S/ ${Number(s.price || 0).toFixed(0)}</span>
+                </label>
+              `;
+            }).join('');
+            container.querySelectorAll('[data-express-srv]').forEach(chk => {
+              chk.addEventListener('change', () => {
+                const sid = chk.getAttribute('data-express-srv');
+                if (chk.checked) expressSelectedServices.add(sid);
+                else expressSelectedServices.delete(sid);
+                recalcExpressServiceTotals();
+              });
+            });
+          }
+          document.getElementById('express-services-count').textContent = `${expressSelectedServices.size} ${expressSelectedServices.size === 1 ? 'seleccionado' : 'seleccionados'}`;
+        }
+
+        function recalcExpressServiceTotals() {
+          let totalDur = 0;
+          let totalPrice = 0;
+          expressSelectedServices.forEach(sid => {
+            const s = (state.services || []).find(x => x.id === sid);
+            if (s) {
+              totalDur += Number(s.duration || 90);
+              totalPrice += Number(s.price || 0);
+            }
+          });
+          document.getElementById('express-services-count').textContent = `${expressSelectedServices.size} ${expressSelectedServices.size === 1 ? 'seleccionado' : 'seleccionados'}`;
+          document.getElementById('express-duration').value = totalDur > 0 ? totalDur : 90;
+          document.getElementById('express-total').value = totalPrice;
+          refreshExpressAvailableSlots();
+        }
+
+        function refreshExpressAvailableSlots() {
+          const dt = document.getElementById('express-date').value;
+          const dur = Math.max(15, Number(document.getElementById('express-duration').value || 90));
+          const forceMode = document.getElementById('express-force-mode').checked;
+          const selEl = document.getElementById('express-time-select');
+          const customEl = document.getElementById('express-time-custom');
+          const noteEl = document.getElementById('express-avail-note');
+
+          selEl.classList.toggle('hidden', forceMode);
+          customEl.classList.toggle('hidden', !forceMode);
+          if (forceMode) {
+            noteEl.textContent = 'Modo horario especial activo: puedes ingresar cualquier hora libremente.';
+            checkExpressConflict();
+            return;
+          }
+          if (!dt) {
+            selEl.innerHTML = '<option value="">Elige fecha</option>';
+            noteEl.textContent = '';
+            checkExpressConflict();
+            return;
+          }
+
+          const [y, m, d] = dt.split('-').map(Number);
+          const dow = new Date(y, m - 1, d).getDay();
+          const dayCfg = state.config.weeklyHours[dow];
+          const customForDay = state.config.customDateSlots && state.config.customDateSlots[dt];
+          const candidateTimes = (Array.isArray(customForDay) && customForDay.length > 0)
+            ? [...customForDay].sort()
+            : ((Array.isArray(state.config.standardSlots) && state.config.standardSlots.length > 0)
+                ? [...state.config.standardSlots].sort()
+                : DEFAULT_STANDARD_SLOTS);
+
+          const openMin = dayCfg ? timeToMin(dayCfg.start) : timeToMin('09:30');
+          const closeMin = dayCfg ? timeToMin(dayCfg.end) : timeToMin('18:00');
+          const available = [];
+          if (customForDay || (dayCfg && dayCfg.open)) {
+            for (const hhmm of candidateTimes) {
+              const t = timeToMin(hhmm);
+              if (!customForDay && (t < openMin || t + dur > closeMin)) continue;
+              if (isSlotRangeAvailable(dt, t, dur, null)) available.push(hhmm);
+            }
+          }
+
+          const prevVal = selEl.value;
+          if (available.length === 0) {
+            selEl.innerHTML = '<option value="">Sin horarios libres (activa Horario especial)</option>';
+            noteEl.textContent = 'No hay turnos estándar libres para esa fecha/duración. Activa "Horario especial" si deseas asignar otro horario.';
+          } else {
+            selEl.innerHTML = available.map(t => `<option value="${t}">${formatTime12(t)} · Disponible</option>`).join('');
+            if (prevVal && available.includes(prevVal)) selEl.value = prevVal;
+            noteEl.textContent = `${available.length} horario(s) disponible(s) en tu calendario para ${dur} min.`;
+          }
+          checkExpressConflict();
+        }
+
+        function getExpressChosenTime() {
+          const forceMode = document.getElementById('express-force-mode').checked;
+          return forceMode
+            ? document.getElementById('express-time-custom').value
+            : document.getElementById('express-time-select').value;
+        }
+
+        function checkExpressConflict() {
+          const warn = document.getElementById('express-conflict-warn');
+          const dt = document.getElementById('express-date').value;
+          const tm = getExpressChosenTime();
+          const dur = Math.max(15, Number(document.getElementById('express-duration').value || 90));
+          if (!dt || !tm) {
+            warn.classList.add('hidden');
+            return;
+          }
+          const ok = isSlotRangeAvailable(dt, timeToMin(tm), dur, null);
+          if (!ok) {
+            warn.textContent = 'Atención: ese horario se cruza con otra cita activa en el calendario. Si activaste Horario especial, puedes guardarlo igual.';
+            warn.classList.remove('hidden');
+          } else {
+            warn.classList.add('hidden');
+          }
+        }
+
+        function openExpressAppointmentModal() {
+          expressSelectedServices = new Set();
+          document.getElementById('express-client-search').value = '';
+          document.getElementById('express-new-name').value = '';
+          document.getElementById('express-new-phone').value = '';
+          document.getElementById('express-new-vip').checked = false;
+          document.getElementById('express-service-search').value = '';
+          document.getElementById('express-force-mode').checked = false;
+          document.getElementById('express-time-custom').value = '10:00';
+          document.getElementById('express-duration').value = 90;
+          document.getElementById('express-total').value = 0;
+          document.getElementById('express-note').value = '';
+          const todayNow = new Date();
+          const todayIso = `${todayNow.getFullYear()}-${String(todayNow.getMonth() + 1).padStart(2, '0')}-${String(todayNow.getDate()).padStart(2, '0')}`;
+          document.getElementById('express-date').value = todayIso;
+
+          setExpressClientMode((state.clients && state.clients.length > 0) ? 'existing' : 'new');
+          renderExpressClientSelect();
+          renderExpressServicesList();
+          refreshExpressAvailableSlots();
+          document.getElementById('modal-express-appointment').classList.remove('hidden');
+          if (window.lucide) window.lucide.createIcons();
+        }
+
+        function closeExpressAppointmentModal() {
+          document.getElementById('modal-express-appointment').classList.add('hidden');
+        }
+
+        async function saveExpressAppointment(alsoSendWa) {
+          const dt = document.getElementById('express-date').value;
+          const tm = getExpressChosenTime();
+          const dur = Math.max(15, Number(document.getElementById('express-duration').value || 90));
+          const total = Math.max(0, Number(document.getElementById('express-total').value || 0));
+          const deposit = Math.max(0, Number(document.getElementById('express-deposit').value || 0));
+          const note = document.getElementById('express-note').value.trim();
+
+          if (expressSelectedServices.size === 0) {
+            showToast('Selecciona al menos un servicio para la cita express.', 'warn');
+            return;
+          }
+          if (!dt || !tm) {
+            showToast('Selecciona fecha y horario para la cita express.', 'warn');
+            return;
+          }
+
+          const now = new Date();
+          const nowIso = now.toISOString();
+          let clientRec = null;
+
+          if (expressClientMode === 'existing') {
+            const selId = document.getElementById('express-client-select').value;
+            clientRec = (state.clients || []).find(c => c.id === selId) || null;
+            if (!clientRec) {
+              showToast('Selecciona una clienta o cambia a "Nueva clienta manual".', 'warn');
+              return;
+            }
+          } else {
+            const newName = document.getElementById('express-new-name').value.trim();
+            const newPhone = document.getElementById('express-new-phone').value.trim();
+            const newVip = document.getElementById('express-new-vip').checked;
+            const pDigits = newPhone.replace(/\D/g, '');
+            const p9 = normalizePhone9(newPhone);
+            if (!newName || pDigits.length < 7) {
+              showToast('Ingresa el nombre y celular de la nueva clienta (mínimo 7 dígitos).', 'warn');
+              return;
+            }
+            const existingDup = (state.clients || []).find(c => {
+              const c9 = normalizePhone9(c.phone);
+              return (p9.length === 9 && c9 === p9) || (pDigits.length >= 7 && String(c.phone || '').replace(/\D/g, '') === pDigits);
+            });
+            if (existingDup) {
+              clientRec = existingDup;
+            } else {
+              clientRec = {
+                id: 'cli-' + Date.now(),
+                name: newName,
+                phone: newPhone,
+                dob: '',
+                email: '',
+                isVip: newVip,
+                manualAdded: true,
+                createdAt: nowIso,
+                updatedAt: nowIso
+              };
+              state.clients.unshift(clientRec);
+            }
+          }
+
+          const selectedItems = [];
+          expressSelectedServices.forEach(sid => {
+            const s = (state.services || []).find(x => x.id === sid);
+            if (s) selectedItems.push({ id: s.id, name: s.name, price: Number(s.price || 0), qty: 1, duration: Number(s.duration || 90) });
+          });
+
+          const code = 'DIDI-' + String(Math.floor(1000 + Math.random() * 9000));
+          const appt = {
+            id: 'appt-' + Date.now() + '-' + Math.floor(Math.random() * 1000),
+            code,
+            createdAt: nowIso,
+            updatedAt: nowIso,
+            autoConfirmAt: nowIso,
+            status: 'confirmed',
+            manualExpress: true,
+            isVip: Boolean(clientRec.isVip),
+            date: dt,
+            startTime: tm,
+            durationMin: dur,
+            services: selectedItems,
+            subtotalAmount: total,
+            discountAmount: 0,
+            totalAmount: total,
+            depositAmount: deposit,
+            loyalty: { type: 'frequent', name: clientRec.name, phone: clientRec.phone, isVip: Boolean(clientRec.isVip) },
+            clientData: {
+              fullName: clientRec.name,
+              phone: clientRec.phone,
+              dob: clientRec.dob || '',
+              email: clientRec.email || '',
+              notes: ''
+            },
+            voucherPhoto: '',
+            designPhoto: '',
+            ocr: { status: 'verificado', summary: 'Cita manual express · Creada por administración', rawText: '' },
+            adminNote: note
+          };
+
+          state.appointments.unshift(appt);
+          await saveStateImmediately('new_express_appointment');
+          renderAdminAppointments();
+          renderAdminClients();
+          renderSlots();
+          closeExpressAppointmentModal();
+          showToast(`Cita express ${code} creada como Confirmada`);
+          if (alsoSendWa) openConfirmWhatsapp(appt);
+        }
+
+        document.getElementById('btn-open-express-appt').addEventListener('click', openExpressAppointmentModal);
+        document.getElementById('btn-close-express-appt').addEventListener('click', closeExpressAppointmentModal);
+        document.getElementById('btn-cancel-express-appt').addEventListener('click', closeExpressAppointmentModal);
+        document.getElementById('btn-express-mode-existing').addEventListener('click', () => setExpressClientMode('existing'));
+        document.getElementById('btn-express-mode-new').addEventListener('click', () => setExpressClientMode('new'));
+        document.getElementById('express-client-search').addEventListener('input', renderExpressClientSelect);
+        document.getElementById('express-client-select').addEventListener('change', () => {
+          updateExpressSelectedClientHint();
+          syncExpressDefaultDeposit();
+        });
+        document.getElementById('express-new-vip').addEventListener('change', syncExpressDefaultDeposit);
+        document.getElementById('express-service-search').addEventListener('input', renderExpressServicesList);
+        document.getElementById('express-date').addEventListener('change', refreshExpressAvailableSlots);
+        document.getElementById('express-duration').addEventListener('input', refreshExpressAvailableSlots);
+        document.getElementById('express-force-mode').addEventListener('change', refreshExpressAvailableSlots);
+        document.getElementById('express-time-select').addEventListener('change', checkExpressConflict);
+        document.getElementById('express-time-custom').addEventListener('input', checkExpressConflict);
+        document.getElementById('btn-save-express-appt').addEventListener('click', () => saveExpressAppointment(false));
+        document.getElementById('btn-save-express-appt-wa').addEventListener('click', () => saveExpressAppointment(true));
+        document.getElementById('modal-add-client').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-add-client') closeAddClientModal();
+        });
+        document.getElementById('modal-express-appointment').addEventListener('click', (e) => {
+          if (e.target.id === 'modal-express-appointment') closeExpressAppointmentModal();
         });
 
         // Admin Services & Excel
